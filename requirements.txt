@@ -1,7 +1,4 @@
-asgiref==3.2.10
-Django==3.1.13
-django-filter==2.4.0
+Django==5.2.20
+django-filter==26.2
 django-webpack-loader==0.7.0
-djangorestframework==3.12.1
-pytz==2020.1
-sqlparse==0.4.2
+djangorestframework==3.18.3
