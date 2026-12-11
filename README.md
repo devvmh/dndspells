@@ -50,7 +50,11 @@ this).
 
 Install Phusion Passenger + nginx and serve `dndspells/passenger_wsgi.py`.
 Point nginx's `root` at the empty `public/` directory, never at the project
-directory, so only `static/` is served as files. For example:
+directory, so only `static/` is served as files.
+
+Each edition runs as its own Passenger app under its own URL prefix, from the
+same checkout. Passenger tells Django the prefix (`passenger_base_uri`), so
+the URLs Django builds include it. For example, with 5e at `/5e/`:
 
     server {
       listen 80;
@@ -62,14 +66,26 @@ directory, so only `static/` is served as files. For example:
         expires max;
       }
 
-      location / {
+      location ~ ^/5e(/.*|$) {
         passenger_enabled on;
         passenger_app_type wsgi;
-        passenger_python /home/dndspells/dndspells/venv313/bin/python;
+        passenger_base_uri /5e;
         passenger_app_root /home/dndspells/dndspells/dndspells;
+        passenger_app_group_name dndspells-5e;
+        passenger_env_var DND_EDITION 5e;
+        passenger_python /home/dndspells/dndspells/venv313/bin/python;
         passenger_friendly_error_pages off;
       }
+
+      # The default edition, and links from before there were editions
+      # (/?spell=..., /api/..., /admin/...). 302s, so they can change later.
+      location = / { return 302 /5e/$is_args$args; }
+      location ~ ^/(api|api-auth|admin)/ { return 302 /5e$request_uri; }
     }
+
+Another edition gets its own `location` block with its own prefix,
+`passenger_app_group_name` and `DND_EDITION`, for example `/5.5e`,
+`dndspells-55e` and `5.5e`. `bin/rebuild.sh` restarts every edition's app.
 
 You also need to run `python manage.py collectstatic`. You can just run
 `bin/rebuild.sh` if you aren't sure.
