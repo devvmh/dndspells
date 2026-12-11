@@ -13,19 +13,27 @@ https://docs.djangoproject.com/en/1.8/ref/settings/
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/1.8/howto/deployment/checklist/
+# Deployment settings come from environment variables, which may be set in
+# a .env file in the project root (not in git; see .env.example). Variables
+# already set in the environment win over the file.
+load_dotenv(os.path.join(BASE_DIR, '.env'))
 
-try:
-  from localconfig import SECRET_KEY
-  from localconfig import DEBUG
-  from localconfig import ALLOWED_HOSTS
-except:
-  SECRET_KEY = 'q38)#&$#f+5efdpzf!l^_6uuvqp)vl9w!onp!mcb+3n4m_6cte'
-  DEBUG = True
-  ALLOWED_HOSTS = []
+DEBUG = os.environ.get('DJANGO_DEBUG', '').lower() in ('1', 'true', 'yes')
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
+
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+  if not DEBUG:
+    raise ImproperlyConfigured(
+      'Set DJANGO_SECRET_KEY in .env or the environment '
+      '(or set DJANGO_DEBUG=1 for local development).'
+    )
+  SECRET_KEY = 'insecure-local-development-only'
 
 # Application definition
 
@@ -75,15 +83,12 @@ WSGI_APPLICATION = 'dndspells.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/1.8/ref/settings/#databases
 
-try:
-  from localconfig import DATABASES
-except:
-  DATABASES = {
-      'default': {
-          'ENGINE': 'django.db.backends.sqlite3',
-          'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-      }
-  }
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+    }
+}
 
 # Internationalization
 # https://docs.djangoproject.com/en/1.8/topics/i18n/
@@ -91,7 +96,6 @@ except:
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'
 USE_I18N = True
-USE_L10N = True
 USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)

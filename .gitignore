@@ -1,4 +1,5 @@
 dndspells/localconfig.py
+.env
 *.pyc
 venv
 db.sqlite3

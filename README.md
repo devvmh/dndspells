@@ -1,11 +1,10 @@
 Django/React project to host DND 5e spell data
 
-To install dependencies / set up environment:
+To install dependencies / set up environment (Python 3.13, Node 24):
 
-    virtualenv venv
-    source venv/bin/activate
-    pip install -r requirements.txt
-    $(cd js && npm install)
+    python3.13 -m venv venv313
+    venv313/bin/pip install -r requirements.txt
+    (cd js && npm ci)
 
 ### Run locally
 
@@ -16,39 +15,53 @@ Terminal 1:
 
 Terminal 2:
 
-    python manage.py runserver
+    DJANGO_DEBUG=1 venv313/bin/python manage.py runserver
+
+### Tests
+
+    bin/test.sh          # Django and Jest
+    bin/test.sh --e2e    # also the Playwright browser tests
+    (cd js && npm run e2e:report)   # videos and traces of the browser tests
+
+### Configuration
+
+Deployment settings are environment variables. Put them in a `.env` file in
+the project root (not in git): copy `.env.example` and fill it in. Variables
+already set in the environment take precedence over the file.
+
+| Variable | Default |
+|---|---|
+| `DJANGO_SECRET_KEY` | none: required unless `DJANGO_DEBUG` is on |
+| `DJANGO_DEBUG` (`1`/`true`/`yes`) | off |
+| `DJANGO_ALLOWED_HOSTS` (comma-separated) | none |
+
+Keep `.env` readable only by the app's user (`bin/fix-permissions.sh` does
+this).
 
 ### Run on a passenger web server
 
-Now create dndspells/localconfig.py and define these three variables (shown with their default values in passenger_wsgi.py):
-
-    PASSENGER_PATH = '/home/dndspells/dndspells/venv/bin:/usr/local/bin:/usr/bin'
-    PASSENGER_VIRTUAL_ENV = '/home/dndspells/dndspells/venv/bin'
-    PASSENGER_CHDIR = '/home/dndspells/dndspells'
-
-Now install Phusion Passenger + nginx and serve that file. My nginx config looks like:
+Install Phusion Passenger + nginx and serve `dndspells/passenger_wsgi.py`.
+Point nginx's `root` at the empty `public/` directory, never at the project
+directory, so only `static/` is served as files. For example:
 
     server {
       listen 80;
-      server_name dndspells.devinhoward.ca;
-      root /home/dndspells/dndspells;
+      server_name dndspells.example.com;
+      root /home/dndspells/dndspells/public;
 
-      access_log /home/dndspells/logs/access.log;
-      error_log /home/dndspells/logs/error.log error;
-      error_log /var/log/nginx/error.log;
-
-      location /static {
+      location /static/ {
+        alias /home/dndspells/dndspells/static/;
         expires max;
-        break;
       }
 
       location / {
         passenger_enabled on;
         passenger_app_type wsgi;
-        passenger_python /home/dndspells/dndspells/venv/bin/python;
+        passenger_python /home/dndspells/dndspells/venv313/bin/python;
         passenger_app_root /home/dndspells/dndspells/dndspells;
-        passenger_friendly_error_pages on;
+        passenger_friendly_error_pages off;
       }
     }
 
-You also probably need to run `python manage.py collectstatic`. You can just run `bin/rebuild.sh` if you aren't sure.
+You also need to run `python manage.py collectstatic`. You can just run
+`bin/rebuild.sh` if you aren't sure.

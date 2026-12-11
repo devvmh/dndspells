@@ -1,11 +1,16 @@
 """
 Settings for the test suite: `python manage.py test --settings=dndspells.settings_test`.
 
-Deployment secrets live in dndspells/localconfig.py, which tests don't use,
-so tests get their own throwaway key. The webpack stats file
-points at a fixture so tests don't need a JS build.
+Deployment secrets come from the environment or .env, which tests don't
+need, so tests get their own throwaway key. The webpack
+stats file points at a fixture so tests don't need a JS build.
 """
-from .settings import *  # noqa: F401,F403
+import os
+
+# settings.py refuses to load without a key when DEBUG is off.
+os.environ.setdefault('DJANGO_SECRET_KEY', 'test-only-not-secret')
+
+from .settings import *  # noqa: E402,F401,F403
 
 SECRET_KEY = 'test-only-not-secret'
 DEBUG = False
