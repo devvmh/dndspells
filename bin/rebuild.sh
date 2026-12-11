@@ -5,7 +5,7 @@
 #
 #   bin/rebuild.sh
 #
-# Back up the database first if this deploy has migrations.
+# Back up the databases first if this deploy has migrations.
 #
 # Static files keep the new bundle and the one it replaced. To roll back the
 # frontend, restore the previous stats file and restart:
@@ -26,7 +26,12 @@ fi
 git pull --ff-only
 
 venv313/bin/pip install -r requirements.txt
-venv313/bin/python manage.py migrate
+# Every edition's database: 5e always, the others once they've been created.
+for edition in $(venv313/bin/python -c 'from dndspells.editions import EDITIONS; print(*EDITIONS)'); do
+  if [ "$edition" = 5e ] || [ -e "db-$edition.sqlite3" ]; then
+    DND_EDITION=$edition venv313/bin/python manage.py migrate
+  fi
+done
 
 # shellcheck disable=SC1090
 source ~/.nvm/nvm.sh
