@@ -6,8 +6,8 @@ const {
 
 test.afterEach(async ({ page }) => {
   const cookies = await page.context().cookies();
-  const csrf = cookies.find((c) => c.name === 'csrftoken');
-  if (!csrf || !cookies.some((c) => c.name === 'sessionid')) return; // never logged in
+  const csrf = cookies.find((c) => c.name === 'csrftoken_5e');
+  if (!csrf || !cookies.some((c) => c.name === 'sessionid_5e')) return; // never logged in
   await Promise.all(['Aid', 'Sacred Flame'].map(async (name) => {
     const { id, classes, ritual } = fixtureSpell(name);
     const response = await page.request.patch(`/api/spells/${id}/`, {

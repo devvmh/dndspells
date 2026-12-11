@@ -1,23 +1,28 @@
+from django.conf import settings
+from django.http import JsonResponse
 from django.shortcuts import render
-from django.http import HttpResponse
-import json
+from django.urls import reverse
 
 from .models import *
 
+def app_config():
+  """What the frontend needs to know about this edition's app (see js/src/config.js)."""
+  order = settings.SOURCE_ORDER
+  sources = sorted(SpellSource.objects.values_list('name', flat=True),
+                   key=lambda s: (order.index(s) if s in order else len(order), s))
+  return {
+    'edition': settings.EDITION,
+    'apiBase': reverse('api-root'),
+    'adminBase': reverse('admin:index'),
+    'csrfCookieName': settings.CSRF_COOKIE_NAME,
+    'classes': list(CasterClass.objects.values()),
+    'sources': sources,
+    'defaultSources': settings.DEFAULT_SOURCES,
+  }
+
 def index(request):
-  return render(request, 'index.html', {
-    'classes': json.dumps([x for x in CasterClass.objects.values()])
-  })
+  return render(request, 'index.html', {'app_config': app_config()})
 
-# private methods
-
-def get_classes(spell):
-  return list(map(lambda x: x['name'], Spell.objects.get(id=spell['id']).classes.values()))
-
-def with_classes(spell):
-  spell['classes'] = get_classes(spell)
-  return spell
-
-def spells():
-  spells = map(with_classes, Spell.objects.order_by('name').values())
-  return spells
+def whoami(request):
+  """Whether the visitor is logged in, and so may edit spells."""
+  return JsonResponse({'authenticated': request.user.is_authenticated})

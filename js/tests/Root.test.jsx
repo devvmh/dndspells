@@ -23,10 +23,13 @@ const respond = (ok, body) => Promise.resolve({
 const mockApi = ({ loggedIn = false } = {}) => {
   const fetchMock = jest.fn((url, options = {}) => {
     const method = options.method || 'GET';
-    if (method === 'GET' && url === '/api/spells.json') {
+    if (method === 'GET' && url === '/5e/api/spells.json') {
       return respond(true, SPELLS);
     }
-    const match = url.match(/^\/api\/spells\/(\d+)\/$/);
+    if (method === 'GET' && url === '/5e/api/whoami/') {
+      return respond(true, { authenticated: loggedIn });
+    }
+    const match = url.match(/^\/5e\/api\/spells\/(\d+)\/$/);
     if (method === 'PATCH' && match) {
       if (!loggedIn) {
         return respond(false, { detail: 'Authentication credentials were not provided.' });
@@ -66,7 +69,8 @@ const renderApp = async ({ loggedIn = false } = {}) => {
   const utils = render(<Root classes={CLASSES} />);
   await waitFor(() => expect(screen.queryByText('Loading spells...')).not.toBeInTheDocument());
   // let the login check settle
-  await waitFor(() => expect(patchesTo(fetchMock, '/api/spells/1/')).toHaveLength(1));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/5e/api/whoami/', expect.anything()));
+  await waitFor(() => expect(savedState().authenticated).toBe(loggedIn));
   return { ...utils, user, fetchMock };
 };
 
@@ -80,16 +84,15 @@ describe('loading', () => {
 
   test('fetches all spells once', async () => {
     const { fetchMock } = await renderApp();
-    const gets = fetchMock.mock.calls.filter(([url]) => url === '/api/spells.json');
+    const gets = fetchMock.mock.calls.filter(([url]) => url === '/5e/api/spells.json');
     expect(gets).toHaveLength(1);
   });
 
-  test('checks login by PATCHing spell 1 with the CSRF token', async () => {
+  test('checks login without changing anything', async () => {
     const { fetchMock } = await renderApp();
-    const [, options] = fetchMock.mock.calls.find(([url]) => url === '/api/spells/1/');
-    expect(options.method).toBe('PATCH');
-    expect(options.headers['X-CSRFToken']).toBe('test-csrf-token');
-    expect(JSON.parse(options.body)).toEqual({ name: 'Aid' });
+    const [, options] = fetchMock.mock.calls.find(([url]) => url === '/5e/api/whoami/');
+    expect(options.method).toBeUndefined(); // GET
+    expect(fetchMock.mock.calls.filter(([, o]) => o && o.method === 'PATCH')).toEqual([]);
   });
 });
 
@@ -323,7 +326,7 @@ describe('logged-in admins', () => {
     expect(screen.getByRole('button', { name: 'Edit class assignments' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit true/false values' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Fireball' }))
-      .toHaveAttribute('href', '/admin/spells/spell/8/');
+      .toHaveAttribute('href', '/5e/admin/spells/spell/8/');
   });
 
   test('can add a class to a spell', async () => {
@@ -333,10 +336,20 @@ describe('logged-in admins', () => {
 
     const [notAssigned, assigned] = screen.getAllByRole('list');
     await user.click(within(notAssigned).getByText('Aid'));
-    expect(patchesTo(fetchMock, '/api/spells/1/')).toContainEqual({
+    expect(patchesTo(fetchMock, '/5e/api/spells/1/')).toContainEqual({
       classes: ['Artificer', 'Cleric', 'Paladin', 'Wizard'],
     });
     await waitFor(() => expect(within(assigned).getByText('Aid')).toBeInTheDocument());
+  });
+
+  test('send the CSRF token from this edition\'s cookie when saving', async () => {
+    document.cookie = 'csrftoken=another-editions-token';
+    const { user, fetchMock } = await renderApp({ loggedIn: true });
+    await user.click(screen.getByRole('button', { name: 'Edit class assignments' }));
+    const [notAssigned] = screen.getAllByRole('list');
+    await user.click(within(notAssigned).getByText('Aid'));
+    const [, options] = fetchMock.mock.calls.find(([url]) => url === '/5e/api/spells/1/');
+    expect(options.headers['X-CSRFToken']).toBe('test-csrf-token');
   });
 
   test('can remove a class from a spell', async () => {
@@ -344,7 +357,7 @@ describe('logged-in admins', () => {
     await user.click(screen.getByRole('button', { name: 'Edit class assignments' }));
     const [, assigned] = screen.getAllByRole('list');
     await user.click(within(assigned).getByText('Fireball'));
-    expect(patchesTo(fetchMock, '/api/spells/8/')).toEqual([{ classes: ['Sorcerer'] }]);
+    expect(patchesTo(fetchMock, '/5e/api/spells/8/')).toEqual([{ classes: ['Sorcerer'] }]);
   });
 
   test('can toggle ritual and concentration', async () => {
@@ -354,6 +367,6 @@ describe('logged-in admins', () => {
     const [ritual, concentration] = within(row).getAllByRole('checkbox');
     await user.click(ritual);
     await user.click(concentration);
-    expect(patchesTo(fetchMock, '/api/spells/8/')).toEqual([{ ritual: true }, { concentration: true }]);
+    expect(patchesTo(fetchMock, '/5e/api/spells/8/')).toEqual([{ ritual: true }, { concentration: true }]);
   });
 });

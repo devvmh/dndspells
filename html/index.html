@@ -11,6 +11,6 @@
 {% endblock main %}
 
 {% block js %}
-<script type="text/javascript">var classes = {{ classes | safe }}</script>
+{{ app_config|json_script:"app-config" }}
 {% render_bundle 'main' %}
 {% endblock js %}

@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import _ from 'lodash';
 import SpellDescription from './SpellDescription';
+import { getConfig } from './config';
 
 export const EXPAND_NONE = -1;
 export const EXPAND_ALL = 0;
@@ -36,7 +37,7 @@ class SpellViewer extends Component {
                   >
                     <td>
                       {!this.props.authenticated ? spell.name : (
-                        <a href={`/admin/spells/spell/${spell.id}/`}>
+                        <a href={`${getConfig().adminBase}spells/spell/${spell.id}/`}>
                           {spell.name}
                         </a>
                       )}

@@ -7,9 +7,9 @@ import SpellTextSearch from './SpellTextSearch';
 import SpellBooleanEditor from './SpellBooleanEditor';
 import SourceSelector from './SourceSelector';
 import { getQueryParamByName } from './util';
+import { getConfig } from './config';
 
 const STATE_VERSION = 3;
-const API = '/api';
 const tabs = {
   1: {
     name: 'Filter and group spells',
@@ -38,14 +38,14 @@ const tabs = {
   },
 };
 
-const DEFAULT_STATE = {
+const defaultState = () => ({
   STATE_VERSION,
   spells: [],
-  sources: ['phb'],
+  sources: getConfig().defaultSources,
   tabIndex: 1,
   authenticated: false,
   tabState: {},
-};
+});
 
 class Root extends Component {
   constructor(props) {
@@ -54,7 +54,7 @@ class Root extends Component {
     const newState = (
       savedState && savedState.STATE_VERSION === STATE_VERSION
         ? savedState
-        : DEFAULT_STATE
+        : defaultState()
     );
     this.state = { spells: [], ...this.handleQueryParams(newState) };
   }
@@ -124,26 +124,19 @@ class Root extends Component {
   }
 
   checkAuthentication = () => {
-    window.fetch(`${API}/spells/1/`, {
-      method: 'PATCH',
+    window.fetch(`${getConfig().apiBase}whoami/`, {
       credentials: 'same-origin',
-      headers: {
-        'X-CSRFToken': this.getCookie('csrftoken'),
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ name: 'Aid' }),
-    }).then((response) => {
-      const newState = {
-        ...this.state,
-        authenticated: response.ok,
-      };
-      if (!response.ok) {
-        if (tabs[newState.tabIndex].needs_auth) {
+      headers: { Accept: 'application/json' },
+    }).then((response) => response.json()).then(({ authenticated }) => {
+      // Build on the latest state: the spells may have loaded meanwhile.
+      this.setState((prevState) => {
+        const newState = { ...prevState, authenticated };
+        if (!authenticated && tabs[newState.tabIndex].needs_auth) {
           newState.tabIndex = 1;
         }
-      }
-      this.lsSetState(newState);
+        window.localStorage.setItem('state', JSON.stringify(_.omit(newState, ['spells'])));
+        return newState;
+      });
     });
   }
 
@@ -152,11 +145,11 @@ class Root extends Component {
   }
 
   handleUpdateSpell = (id, data) => {
-    window.fetch(`${API}/spells/${id}/`, {
+    window.fetch(`${getConfig().apiBase}spells/${id}/`, {
       method: 'PATCH',
       credentials: 'same-origin',
       headers: {
-        'X-CSRFToken': this.getCookie('csrftoken'),
+        'X-CSRFToken': this.getCookie(getConfig().csrfCookieName),
         Accept: 'application/json',
         'Content-Type': 'application/json',
       },
@@ -180,7 +173,7 @@ class Root extends Component {
   }
 
   fetchAllSpells = () => {
-    window.fetch(`${API}/spells.json`, {
+    window.fetch(`${getConfig().apiBase}spells.json`, {
       method: 'GET',
     }).then((response) => response.json()).then((payload) => {
       this.setState((prevState) => ({
@@ -221,7 +214,7 @@ class Root extends Component {
 
         <SourceSelector
           sources={this.state.sources}
-          potentialSources={['phb', 'xge', 'tce', 'kpdm']}
+          potentialSources={getConfig().sources}
           updateSources={this.handleUpdateSources}
         />
 
