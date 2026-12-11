@@ -1,0 +1,39 @@
+# One pull request per ecosystem per month, instead of one per package.
+# Security updates are grouped the same way and still open as soon as an
+# advisory is published.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /js
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ['*']
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
+    open-pull-requests-limit: 2
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      pip:
+        patterns: ['*']
+      pip-security:
+        applies-to: security-updates
+        patterns: ['*']
+    open-pull-requests-limit: 2
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ['*']
+      github-actions-security:
+        applies-to: security-updates
+        patterns: ['*']
