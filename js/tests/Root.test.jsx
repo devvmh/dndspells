@@ -10,6 +10,7 @@ import {
 import userEvent from '@testing-library/user-event';
 import Root from '../src/Root';
 import { SPELLS, CLASSES, spell } from './fixtures';
+import { resetConfig } from '../src/config';
 
 const STATE_VERSION = 3;
 
@@ -47,9 +48,9 @@ const patchesTo = (fetchMock, url) => fetchMock.mock.calls
   .filter(([u, o]) => u === url && o && o.method === 'PATCH')
   .map(([, o]) => JSON.parse(o.body));
 
-const savedState = () => JSON.parse(window.localStorage.getItem('state'));
+const savedState = (key = 'state:5e') => JSON.parse(window.localStorage.getItem(key));
 
-const saveState = (state) => window.localStorage.setItem('state', JSON.stringify({
+const saveState = (state, key = 'state:5e') => window.localStorage.setItem(key, JSON.stringify({
   STATE_VERSION,
   sources: ['phb'],
   tabIndex: 1,
@@ -57,6 +58,13 @@ const saveState = (state) => window.localStorage.setItem('state', JSON.stringify
   tabState: {},
   ...state,
 }));
+
+// Serve the page as another edition (see TEST_CONFIG in setup.js).
+const useEdition = (edition) => {
+  const element = document.getElementById('app-config');
+  element.textContent = JSON.stringify({ ...JSON.parse(element.textContent), edition });
+  resetConfig();
+};
 
 // Names in the spell table, in display order.
 const shownSpells = (container) => Array.from(
@@ -293,10 +301,36 @@ describe('saved state', () => {
   });
 
   test('state from an older version is ignored', async () => {
-    window.localStorage.setItem('state', JSON.stringify({ STATE_VERSION: 2, tabIndex: 5 }));
+    window.localStorage.setItem('state:5e', JSON.stringify({ STATE_VERSION: 2, tabIndex: 5 }));
     const { container } = await renderApp();
     expect(screen.getByDisplayValue('--Any class--')).toBeInTheDocument();
     expect(shownSpells(container)).toHaveLength(4);
+  });
+
+  test('5e picks up state saved before there were editions', async () => {
+    saveState({ sources: ['phb', 'xge'] }, 'state');
+    const { container } = await renderApp();
+    expect(shownSpells(container)).toContain('Absorb Elements');
+    expect(savedState('state:5e').sources).toEqual(['phb', 'xge']);
+    expect(savedState('state')).not.toBeNull(); // left for now
+  });
+
+  test('5e prefers its own state to the old one', async () => {
+    saveState({ sources: ['phb', 'xge'] }, 'state');
+    saveState({ sources: ['phb'] });
+    const { container } = await renderApp();
+    expect(shownSpells(container)).not.toContain('Absorb Elements');
+  });
+
+  test('each edition keeps its own state', async () => {
+    saveState({ sources: ['phb', 'xge'] }, 'state');
+    saveState({ sources: ['phb', 'xge'] });
+    useEdition('5.5e');
+    const { container, user } = await renderApp();
+    expect(shownSpells(container)).not.toContain('Absorb Elements');
+    await user.click(screen.getByRole('button', { name: 'Search spells' }));
+    expect(savedState('state:5.5e').tabIndex).toBe('2');
+    expect(savedState('state:5e').tabIndex).toBe(1);
   });
 });
 
