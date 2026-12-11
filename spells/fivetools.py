@@ -274,3 +274,63 @@ def is_concentration(durations):
 
 def is_ritual(spell):
   return bool(spell.get('meta', {}).get('ritual'))
+
+
+# Whole spells
+
+SOURCE_NAMES = {
+  'PHB': "Player's Handbook",
+  'XPHB': "Player's Handbook (2024)",
+  'XGE': "Xanathar's Guide to Everything",
+  'TCE': "Tasha's Cauldron of Everything",
+}
+
+
+def spell_fields(spell):
+  """The Spell model's fields for a 5etools spell, except source and classes."""
+  return {
+    'name': spell['name'],
+    'level': level_name(spell['level']),
+    'school': school_name(spell['school']),
+    'ritual': is_ritual(spell),
+    'concentration': is_concentration(spell['duration']),
+    'casting_time': casting_time(spell['time']),
+    'range': range_text(spell['range']),
+    'components': components_text(spell['components']),
+    'duration': duration_text(spell['duration']),
+    'description': description_html(spell),
+    'page': spell.get('page'),
+    'raw': spell,
+  }
+
+
+def reprinted_in(spell, books):
+  """True if one of books reprints spell ({"reprintedAs": ["Name|XPHB"]})."""
+  books = {b.upper() for b in books}
+  for reprint in spell.get('reprintedAs', []):
+    uid = reprint if isinstance(reprint, str) else reprint['uid']
+    if uid.partition('|')[2].upper() in books:
+      return True
+  return False
+
+
+def spell_classes(lookup, spell, books):
+  """
+  Names of the classes that have spell on their list, using only books.
+
+  lookup is 5etools' gendata-spell-source-lookup.json. Under "class" it lists
+  classes whose own book includes the spell; under "classVariant", spells
+  another book adds to a class's list ({"definedInSources": ["XGE"]}). A class
+  counts if its book is in books, and so is every book that adds the spell.
+  """
+  books = {b.upper() for b in books}
+  entry = lookup.get(spell['source'].lower(), {}).get(spell['name'].lower(), {})
+  names = set()
+  for kind in ('class', 'classVariant'):
+    for class_book, classes in entry.get(kind, {}).items():
+      if class_book.upper() not in books:
+        continue
+      for name, how in classes.items():
+        if how is True or {b.upper() for b in how.get('definedInSources', [])} <= books:
+          names.add(name)
+  return sorted(names)
