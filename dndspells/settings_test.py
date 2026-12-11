@@ -1,8 +1,8 @@
 """
 Settings for the test suite: `python manage.py test --settings=dndspells.settings_test`.
 
-Deployment secrets come from the environment or dndspells/localconfig.py,
-which tests don't need, so tests get their own throwaway key. The webpack
+Deployment secrets come from the environment or .env, which tests don't
+need, so tests get their own throwaway key. The webpack
 stats file points at a fixture so tests don't need a JS build.
 """
 import os

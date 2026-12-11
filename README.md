@@ -25,24 +25,18 @@ Terminal 2:
 
 ### Configuration
 
-Deployment settings are read from environment variables, or from
-`dndspells/localconfig.py` (not in git) if it exists. Environment variables
-take precedence.
+Deployment settings are environment variables. Put them in a `.env` file in
+the project root (not in git): copy `.env.example` and fill it in. Variables
+already set in the environment take precedence over the file.
 
-| Environment variable | `localconfig.py` | Default |
-|---|---|---|
-| `DJANGO_SECRET_KEY` | `SECRET_KEY` | none: required unless `DEBUG` is on |
-| `DJANGO_DEBUG` (`1`/`true`/`yes`) | `DEBUG` | `False` |
-| `DJANGO_ALLOWED_HOSTS` (comma-separated) | `ALLOWED_HOSTS` | `[]` |
-| | `DATABASES` | `db.sqlite3` in the project root |
+| Variable | Default |
+|---|---|
+| `DJANGO_SECRET_KEY` | none: required unless `DJANGO_DEBUG` is on |
+| `DJANGO_DEBUG` (`1`/`true`/`yes`) | off |
+| `DJANGO_ALLOWED_HOSTS` (comma-separated) | none |
 
-Example `dndspells/localconfig.py`:
-
-    SECRET_KEY = '...'  # python -c "from django.core.management.utils import get_random_secret_key as k; print(k())"
-    DEBUG = False
-    ALLOWED_HOSTS = ['dndspells.example.com']
-
-Keep it readable only by the app's user (`bin/fix-permissions.sh` does this).
+Keep `.env` readable only by the app's user (`bin/fix-permissions.sh` does
+this).
 
 ### Run on a passenger web server
 

@@ -11,38 +11,26 @@ https://docs.djangoproject.com/en/1.8/ref/settings/
 """
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
-import importlib
 import os
 
 from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Deployment settings come from environment variables, or from
-# dndspells/localconfig.py (not in git) when it exists. Environment variables
-# win. See README.md.
-try:
-  localconfig = importlib.import_module('dndspells.localconfig')
-except ModuleNotFoundError as e:
-  if e.name != 'dndspells.localconfig':
-    raise
-  localconfig = None
+# Deployment settings come from environment variables, which may be set in
+# a .env file in the project root (not in git; see .env.example). Variables
+# already set in the environment win over the file.
+load_dotenv(os.path.join(BASE_DIR, '.env'))
 
-if 'DJANGO_DEBUG' in os.environ:
-  DEBUG = os.environ['DJANGO_DEBUG'].lower() in ('1', 'true', 'yes')
-else:
-  DEBUG = getattr(localconfig, 'DEBUG', False)
+DEBUG = os.environ.get('DJANGO_DEBUG', '').lower() in ('1', 'true', 'yes')
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
 
-if 'DJANGO_ALLOWED_HOSTS' in os.environ:
-  ALLOWED_HOSTS = [h.strip() for h in os.environ['DJANGO_ALLOWED_HOSTS'].split(',') if h.strip()]
-else:
-  ALLOWED_HOSTS = getattr(localconfig, 'ALLOWED_HOSTS', [])
-
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or getattr(localconfig, 'SECRET_KEY', None)
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 if not SECRET_KEY:
   if not DEBUG:
     raise ImproperlyConfigured(
-      'Set DJANGO_SECRET_KEY or define SECRET_KEY in dndspells/localconfig.py '
+      'Set DJANGO_SECRET_KEY in .env or the environment '
       '(or set DJANGO_DEBUG=1 for local development).'
     )
   SECRET_KEY = 'insecure-local-development-only'
@@ -95,12 +83,12 @@ WSGI_APPLICATION = 'dndspells.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/1.8/ref/settings/#databases
 
-DATABASES = getattr(localconfig, 'DATABASES', {
+DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
     }
-})
+}
 
 # Internationalization
 # https://docs.djangoproject.com/en/1.8/topics/i18n/

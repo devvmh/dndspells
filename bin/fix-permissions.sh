@@ -22,10 +22,9 @@ chgrp -R "${DEPLOY_GROUP}" .
 chmod -R g=rX,o= .
 
 # Secrets and data are owner-only.
-chmod -R g= dndspells/localconfig.py
 shopt -s nullglob
-for f in *.sqlite3 *.sqlite3-journal *.sqlite3-wal *.sqlite3-shm; do
-  chmod g= "$f"
+for f in .env *.sqlite3 *.sqlite3-journal *.sqlite3-wal *.sqlite3-shm; do
+  if [ -e "$f" ]; then chmod g= "$f"; fi
 done
 
 # Others may pass through the deploy dir (to reach static/) but not list it.
