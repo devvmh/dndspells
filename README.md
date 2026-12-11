@@ -34,6 +34,14 @@ already set in the environment take precedence over the file.
 | `DJANGO_SECRET_KEY` | none: required unless `DJANGO_DEBUG` is on |
 | `DJANGO_DEBUG` (`1`/`true`/`yes`) | off |
 | `DJANGO_ALLOWED_HOSTS` (comma-separated) | none |
+| `DND_EDITION` (`5e` or `5.5e`): the edition this app serves | `5e` |
+| `DND_ACTIVE_EDITIONS` (comma-separated): the editions the switcher offers | `5e` |
+
+Each edition has its own database, `db-<edition>.sqlite3` (`db-5e.sqlite3`,
+`db-5.5e.sqlite3`). Create one with
+`DND_EDITION=5.5e venv313/bin/python manage.py migrate`. An existing
+`db.sqlite3` from before editions is the 5e database: rename it to
+`db-5e.sqlite3`. The site won't start until you do.
 
 Keep `.env` readable only by the app's user (`bin/fix-permissions.sh` does
 this).

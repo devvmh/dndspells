@@ -70,7 +70,7 @@ check "API filter ?source=xge" 17 "$xge"
 check "anonymous PATCH refused" 403 "$(curl -s -o /dev/null -w '%{http_code}' -X PATCH \
   -H 'Content-Type: application/json' -d '{"name":"Aid"}' "$BASE_URL/api/spells/1/")"
 
-for path in /db.sqlite3 /.env /dndspells/localconfig.py /dndspells/settings.py /manage.py /.git/config /.git/HEAD; do
+for path in /db.sqlite3 /db-5e.sqlite3 /db-5.5e.sqlite3 /.env /dndspells/localconfig.py /dndspells/settings.py /manage.py /.git/config /.git/HEAD; do
   check "private file $path not served" 404 "$(status "$path")"
 done
 

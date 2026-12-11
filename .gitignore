@@ -2,7 +2,7 @@ dndspells/localconfig.py
 .env
 *.pyc
 venv
-db.sqlite3
+db*.sqlite3
 
 npm-debug.log
 node_modules/
