@@ -14,6 +14,7 @@ from .settings import *  # noqa: E402,F401,F403
 SECRET_KEY = 'e2e-only-not-secret'
 DEBUG = False
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = False  # served over plain HTTP
 
 DATABASES = {
   'default': {

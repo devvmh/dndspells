@@ -16,6 +16,8 @@ import os
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from . import editions
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Deployment settings come from environment variables, which may be set in
@@ -34,6 +36,16 @@ if not SECRET_KEY:
       '(or set DJANGO_DEBUG=1 for local development).'
     )
   SECRET_KEY = 'insecure-local-development-only'
+
+# The site is HTTPS-only, so cookies needn't go over plain HTTP. Off for local
+# development, which runs on plain HTTP.
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
+
+# Which edition this app serves (see editions.py).
+EDITION = editions.current_edition(os.environ)
+EDITION_LABEL = editions.EDITIONS[EDITION]['label']
+DEFAULT_SOURCES = editions.EDITIONS[EDITION]['default_sources']
+ACTIVE_EDITIONS = editions.active_editions(os.environ)
 
 # Application definition
 
@@ -86,7 +98,7 @@ WSGI_APPLICATION = 'dndspells.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        'NAME': editions.database_path(BASE_DIR, EDITION),
     }
 }
 
