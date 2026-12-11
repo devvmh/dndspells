@@ -1,6 +1,4 @@
-/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
 import React, { Component } from 'react';
-import { PropTypes } from 'prop-types';
 import _ from 'lodash';
 
 class SpellAssigner extends Component {
@@ -46,7 +44,7 @@ class SpellAssigner extends Component {
       include = include && spell.level === this.props.state.currentLevel;
     }
     return include;
-  // eslint-disable-next-line no-nested-ternary
+   
   }).sort()
 
   // eslint-disable-next-line no-unused-vars
@@ -149,17 +147,5 @@ class SpellAssigner extends Component {
     );
   }
 }
-
-// eslint-disable-next-line immutable/no-mutation
-SpellAssigner.propTypes = ({
-  spells: PropTypes.arrayOf(PropTypes.object),
-  classes: PropTypes.arrayOf(PropTypes.string),
-  updateSpell: PropTypes.func,
-  changeTabState: PropTypes.func,
-  state: PropTypes.shape({
-    currentClass: PropTypes.string,
-    currentLevel: PropTypes.string,
-  }),
-});
 
 export default SpellAssigner;

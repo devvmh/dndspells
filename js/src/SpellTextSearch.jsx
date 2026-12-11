@@ -1,7 +1,4 @@
-/* global window */
-
 import React, { Component } from 'react';
-import { PropTypes } from 'prop-types';
 import _ from 'lodash';
 import SpellViewer from './SpellViewer';
 
@@ -98,17 +95,5 @@ class SpellTextSearch extends Component {
     );
   }
 }
-
-// eslint-disable-next-line immutable/no-mutation
-SpellTextSearch.propTypes = ({
-  spells: PropTypes.arrayOf(PropTypes.object),
-  authenticated: PropTypes.bool,
-  updateSpell: PropTypes.func,
-  changeTabState: PropTypes.func,
-  state: PropTypes.shape({
-    query: PropTypes.string,
-    searchDesc: PropTypes.bool,
-  }),
-});
 
 export default SpellTextSearch;

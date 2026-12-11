@@ -1,11 +1,9 @@
 import React, { Component } from 'react';
-import { PropTypes } from 'prop-types';
 
 class SourceSelector extends Component {
   constructor(props) {
     super(props);
 
-    // eslint-disable-next-line immutable/no-mutation
     this.state = {
       expanded: true,
     };
@@ -57,12 +55,5 @@ class SourceSelector extends Component {
     </div>
   )
 }
-
-// eslint-disable-next-line immutable/no-mutation
-SourceSelector.propTypes = ({
-  sources: PropTypes.arrayOf(PropTypes.string),
-  potentialSources: PropTypes.arrayOf(PropTypes.string),
-  updateSources: PropTypes.func,
-});
 
 export default SourceSelector;

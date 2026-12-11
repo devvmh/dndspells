@@ -1,4 +1,3 @@
-/* global window, describe, test, expect */
 import { getQueryParamByName } from '../src/util';
 
 const visit = (search) => window.history.replaceState({}, '', `/${search}`);

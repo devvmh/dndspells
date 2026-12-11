@@ -1,5 +1,4 @@
-const { test, expect } = require('@playwright/test');
-const { openSite, spellNames } = require('./helpers');
+const { expect, test, openSite, spellNames } = require('./helpers');
 
 // The source checkboxes save on blur, so each change ends by moving focus away.
 const setSource = async (page, source, checked) => {

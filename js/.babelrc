@@ -1,11 +1,11 @@
 {
   "presets": [
-    "@babel/preset-react", 
+    ["@babel/preset-react", {
+      "runtime": "automatic",
+      "development": false
+    }],
     ["@babel/preset-env", {
       "targets": "since 2015, not dead"
     }]
-  ],
-  "plugins": [
-    "@babel/plugin-proposal-class-properties"
   ]
 }

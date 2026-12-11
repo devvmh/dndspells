@@ -1,10 +1,8 @@
 import React, { Component } from 'react';
-import { PropTypes } from 'prop-types';
 
 class SpellDescription extends Component {
   constructor(props) {
     super(props);
-    // eslint-disable-next-line immutable/no-mutation
     this.state = {
       editing: false,
       description: this.props.spell.description,
@@ -46,7 +44,7 @@ class SpellDescription extends Component {
       ? ''
       : this.props.spell.description;
     const innerHTML = { __html: html };
-    // eslint-disable-next-line react/no-danger
+     
     return <p dangerouslySetInnerHTML={innerHTML} />;
   }
 
@@ -121,13 +119,5 @@ class SpellDescription extends Component {
     );
   }
 }
-
-// eslint-disable-next-line immutable/no-mutation
-SpellDescription.propTypes = {
-  spell: PropTypes.object, // eslint-disable-line react/forbid-prop-types
-  expanded: PropTypes.bool,
-  authenticated: PropTypes.bool,
-  updateSpell: PropTypes.func,
-};
 
 export default SpellDescription;

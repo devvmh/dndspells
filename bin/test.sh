@@ -1,6 +1,7 @@
 #!/bin/bash
 #
-# Run both test suites: Django (API, views, migrations) and Jest (React app).
+# Run the test suites: Django (API, views, migrations), Jest (React app) and
+# ESLint.
 # Neither touches the production database or the built JS bundle.
 #
 #   bin/test.sh
@@ -22,6 +23,10 @@ source ~/.nvm/nvm.sh
 cd js
 nvm use 24 >/dev/null
 BROWSERSLIST_IGNORE_OLD_DATA=1 npx jest
+
+echo
+echo "== ESLint =="
+npm run lint --silent && echo "No problems"
 
 if [ "$1" = "--e2e" ]; then
   echo

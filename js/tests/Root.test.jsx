@@ -1,4 +1,3 @@
-/* global window, document, jest, describe, test, expect */
 /*
  * End-to-end tests of the React app with a mocked API. They describe what a
  * visitor and an admin can do today, so the React 19 upgrade and the 5e/5.5e
@@ -37,7 +36,6 @@ const mockApi = ({ loggedIn = false } = {}) => {
     }
     throw new Error(`Unexpected request: ${method} ${url}`);
   });
-  // eslint-disable-next-line immutable/no-mutation
   window.fetch = fetchMock;
   return fetchMock;
 };

@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import { PropTypes } from 'prop-types';
 import _ from 'lodash';
 import SpellViewer, { EXPAND_ALL, EXPAND_NONE } from './SpellViewer';
 
@@ -289,31 +288,5 @@ class SpellFilterer extends Component {
     );
   }
 }
-
-// eslint-disable-next-line immutable/no-mutation
-SpellFilterer.propTypes = ({
-  spells: PropTypes.arrayOf(PropTypes.object),
-  sources: PropTypes.arrayOf(PropTypes.string),
-  classes: PropTypes.arrayOf(PropTypes.string),
-  authenticated: PropTypes.bool,
-  changeTabState: PropTypes.func,
-  updateSpell: PropTypes.func,
-  state: PropTypes.shape({
-    filters: PropTypes.shape({
-      casterClass: PropTypes.string,
-      level: PropTypes.string,
-      school: PropTypes.string,
-      concentration: PropTypes.bool,
-      ritual: PropTypes.bool,
-    }),
-    checkboxes: PropTypes.shape({
-      groupByLevel: PropTypes.bool,
-      groupBySchool: PropTypes.bool,
-      showFullDescriptions: PropTypes.bool,
-      ritualOnly: PropTypes.bool,
-    }),
-    expandedSpell: PropTypes.number,
-  }),
-});
 
 export default SpellFilterer;

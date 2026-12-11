@@ -1,5 +1,4 @@
 import React, { Component } from 'react';
-import { PropTypes } from 'prop-types';
 import _ from 'lodash';
 import SpellDescription from './SpellDescription';
 
@@ -74,18 +73,5 @@ class SpellViewer extends Component {
     );
   }
 }
-
-// eslint-disable-next-line immutable/no-mutation
-SpellViewer.propTypes = ({
-  authenticated: PropTypes.bool,
-  expandedSpell: PropTypes.number,
-  groupedSpells: PropTypes.oneOfType([
-    PropTypes.objectOf(PropTypes.objectOf(PropTypes.array)),
-    PropTypes.objectOf(PropTypes.array),
-  ]),
-  groupedSpellHeadings: PropTypes.arrayOf(PropTypes.string), // [key, heading]
-  onExpandSpell: PropTypes.func,
-  updateSpell: PropTypes.func,
-});
 
 export default SpellViewer;
