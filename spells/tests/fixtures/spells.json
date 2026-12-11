@@ -1,0 +1,118 @@
+{
+  "_comment": "Test spells. Aid, Fireball, Detect Magic and Sacred Flame are from the System Reference Document 5.1 (see README.md). Absorb Elements is not in the SRD: only its game stats are used, with placeholder text, so source filters have a non-PHB spell to test against. ids match production.",
+  "classes": [
+    "Artificer",
+    "Bard",
+    "Cleric",
+    "Druid",
+    "Paladin",
+    "Ranger",
+    "Sorcerer",
+    "Wizard"
+  ],
+  "sources": [
+    "phb",
+    "xge",
+    "tce",
+    "kpdm"
+  ],
+  "spells": [
+    {
+      "id": 1,
+      "name": "Aid",
+      "level": "2nd",
+      "school": "Abjuration",
+      "casting_time": "1 action",
+      "range": "30 feet",
+      "components": "V, S, M (A tiny strip of white cloth.)",
+      "duration": "8 hours",
+      "ritual": false,
+      "concentration": false,
+      "classes": [
+        "Artificer",
+        "Cleric",
+        "Paladin"
+      ],
+      "source": "phb",
+      "description": "<p>Your spell bolsters your allies with toughness and resolve. Choose up to three creatures within range. Each target's hit point maximum and current hit points increase by 5 for the duration.</p><p>When you cast this spell using a spell slot of 3rd level or higher, a target's hit points increase by an additional 5 for each slot level above 2nd.</p>"
+    },
+    {
+      "id": 8,
+      "name": "Fireball",
+      "level": "3rd",
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "150 feet",
+      "components": "V, S, M (A tiny ball of bat guano and sulfur.)",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "classes": [
+        "Sorcerer",
+        "Wizard"
+      ],
+      "source": "phb",
+      "description": "<p>A bright streak flashes from your pointing finger to a point you choose within range and then blossoms with a low roar into an explosion of flame. Each creature in a 20-foot-radius sphere centered on that point must make a dexterity saving throw. A target takes 8d6 fire damage on a failed save, or half as much damage on a successful one.</p><p>The fire spreads around corners. It ignites flammable objects in the area that aren't being worn or carried.</p><p>When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot level above 3rd.</p>"
+    },
+    {
+      "id": 13,
+      "name": "Detect Magic",
+      "level": "1st",
+      "school": "Divination",
+      "casting_time": "1 action",
+      "range": "Self",
+      "components": "V, S",
+      "duration": "Up to 10 minutes",
+      "ritual": true,
+      "concentration": true,
+      "classes": [
+        "Bard",
+        "Cleric",
+        "Druid",
+        "Paladin",
+        "Ranger",
+        "Sorcerer",
+        "Wizard"
+      ],
+      "source": "phb",
+      "description": "<p>For the duration, you sense the presence of magic within 30 feet of you. If you sense magic in this way, you can use your action to see a faint aura around any visible creature or object in the area that bears magic, and you learn its school of magic, if any.</p><p>The spell can penetrate most barriers, but it is blocked by 1 foot of stone, 1 inch of common metal, a thin sheet of lead, or 3 feet of wood or dirt.</p>"
+    },
+    {
+      "id": 69,
+      "name": "Sacred Flame",
+      "level": "cantrip",
+      "school": "Evocation",
+      "casting_time": "1 action",
+      "range": "60 feet",
+      "components": "V, S",
+      "duration": "Instantaneous",
+      "ritual": false,
+      "concentration": false,
+      "classes": [
+        "Cleric"
+      ],
+      "source": "phb",
+      "description": "<p>Flame-like radiance descends on a creature that you can see within range. The target must succeed on a dexterity saving throw or take 1d8 radiant damage. The target gains no benefit from cover for this saving throw.</p><p>The spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8).</p>"
+    },
+    {
+      "id": 370,
+      "name": "Absorb Elements",
+      "level": "1st",
+      "school": "Abjuration",
+      "casting_time": "1 reaction, which you take when you take acid, cold, fire, lightning, or thunder damage",
+      "range": "Self",
+      "components": "S",
+      "duration": "1 round",
+      "ritual": false,
+      "concentration": false,
+      "classes": [
+        "Druid",
+        "Ranger",
+        "Sorcerer",
+        "Wizard"
+      ],
+      "source": "xge",
+      "description": "<p>Placeholder text: this spell is not in the SRD.</p>"
+    }
+  ]
+}
