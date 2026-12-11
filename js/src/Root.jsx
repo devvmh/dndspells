@@ -47,10 +47,27 @@ const defaultState = () => ({
   tabState: {},
 });
 
+// /5e/ and /5.5e/ share an origin, and so localStorage: key it by edition.
+const stateKey = () => `state:${getConfig().edition}`;
+
+// Before there were editions, the 5e app saved its state as 'state'. Read
+// that until the visitor's state has been saved under the new key.
+const loadState = () => {
+  const saved = window.localStorage.getItem(stateKey());
+  if (saved === null && getConfig().edition === '5e') {
+    return JSON.parse(window.localStorage.getItem('state'));
+  }
+  return JSON.parse(saved);
+};
+
+const saveState = (state) => {
+  window.localStorage.setItem(stateKey(), JSON.stringify(_.omit(state, ['spells'])));
+};
+
 class Root extends Component {
   constructor(props) {
     super(props);
-    const savedState = JSON.parse(window.localStorage.getItem('state'));
+    const savedState = loadState();
     const newState = (
       savedState && savedState.STATE_VERSION === STATE_VERSION
         ? savedState
@@ -65,7 +82,7 @@ class Root extends Component {
   }
 
   lsSetState = (state) => {
-    window.localStorage.setItem('state', JSON.stringify(_.omit(state, ['spells'])));
+    saveState(state);
     this.setState(state);
   }
 
@@ -134,7 +151,7 @@ class Root extends Component {
         if (!authenticated && tabs[newState.tabIndex].needs_auth) {
           newState.tabIndex = 1;
         }
-        window.localStorage.setItem('state', JSON.stringify(_.omit(newState, ['spells'])));
+        saveState(newState);
         return newState;
       });
     });
