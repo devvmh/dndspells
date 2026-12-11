@@ -1,7 +1,4 @@
-/* global document, window */
-
 import React, { Component } from 'react';
-import { PropTypes } from 'prop-types';
 import _ from 'lodash';
 import SavedSpellbook from './SavedSpellbook';
 import SpellAssigner from './SpellAssigner';
@@ -10,7 +7,6 @@ import SpellTextSearch from './SpellTextSearch';
 import SpellBooleanEditor from './SpellBooleanEditor';
 import SourceSelector from './SourceSelector';
 import { getQueryParamByName } from './util';
-import 'whatwg-fetch';
 
 const STATE_VERSION = 3;
 const API = '/api';
@@ -60,7 +56,6 @@ class Root extends Component {
         ? savedState
         : DEFAULT_STATE
     );
-    // eslint-disable-next-line immutable/no-mutation
     this.state = { spells: [], ...this.handleQueryParams(newState) };
   }
 
@@ -145,7 +140,7 @@ class Root extends Component {
       };
       if (!response.ok) {
         if (tabs[newState.tabIndex].needs_auth) {
-          newState.tabIndex = 1; // eslint-disable-line immutable/no-mutation
+          newState.tabIndex = 1;
         }
       }
       this.lsSetState(newState);
@@ -179,7 +174,7 @@ class Root extends Component {
       this.lsSetState(newState);
     }, (error) => {
       // TODO should give user-facing error feedback
-      // eslint-disable-next-line no-console
+       
       console.error('updateSpell caught an error', error);
     });
   }
@@ -245,10 +240,5 @@ class Root extends Component {
     );
   }
 }
-
-// eslint-disable-next-line immutable/no-mutation
-Root.propTypes = {
-  classes: PropTypes.arrayOf(PropTypes.string),
-};
 
 export default Root;

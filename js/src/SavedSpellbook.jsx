@@ -1,7 +1,4 @@
-/* global window */
-
 import React, { Component } from 'react';
-import { PropTypes } from 'prop-types';
 import SpellFilterer from './SpellFilterer';
 
 class SavedSpellbook extends Component {
@@ -37,7 +34,7 @@ class SavedSpellbook extends Component {
 
   handleSpellbookAdd = (e) => {
     const spellbook = this.safeSpellbook();
-    // eslint-disable-next-line eqeqeq
+     
     const spell = this.props.spells.filter((item) => item.id == e.target.value).pop();
     if (spell) {
       spellbook.push(spell);
@@ -62,9 +59,9 @@ class SavedSpellbook extends Component {
       };
       this.props.changeTabState(newState);
     } catch (error) {
-      // eslint-disable-next-line no-alert
+       
       window.alert('Backup data was invalid :(');
-      // eslint-disable-next-line no-console
+       
       console.error(error);
     }
   }
@@ -120,32 +117,5 @@ class SavedSpellbook extends Component {
     );
   }
 }
-
-// eslint-disable-next-line immutable/no-mutation
-SavedSpellbook.propTypes = {
-  spells: PropTypes.arrayOf(PropTypes.object),
-  sources: PropTypes.arrayOf(PropTypes.string),
-  classes: PropTypes.arrayOf(PropTypes.string),
-  authenticated: PropTypes.bool,
-  changeTabState: PropTypes.func,
-  updateSpell: PropTypes.func,
-  state: PropTypes.shape({
-    spellbook: PropTypes.arrayOf(PropTypes.object),
-    filtererState: PropTypes.shape({
-      filters: PropTypes.shape({
-        casterClass: PropTypes.string,
-        level: PropTypes.string,
-        school: PropTypes.string,
-      }),
-      checkboxes: PropTypes.shape({
-        groupByLevel: PropTypes.bool,
-        groupBySchool: PropTypes.bool,
-        showFullDescriptions: PropTypes.bool,
-        ritualOnly: PropTypes.bool,
-      }),
-      expandedSpell: PropTypes.number,
-    }),
-  }),
-};
 
 export default SavedSpellbook;

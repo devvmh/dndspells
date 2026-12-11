@@ -1,8 +1,7 @@
 import React, { Component } from 'react';
-import { PropTypes } from 'prop-types';
 
 class SpellBooleanEditor extends Component {
-  // eslint-disable-next-line immutable/no-mutation, no-unused-vars
+  // eslint-disable-next-line no-unused-vars
   handleChange = (spell, key) => (_e) => {
     this.props.updateSpell(spell.id, { [key]: !spell[key] });
   }
@@ -35,11 +34,5 @@ class SpellBooleanEditor extends Component {
     </div>
   )
 }
-
-// eslint-disable-next-line immutable/no-mutation
-SpellBooleanEditor.propTypes = ({
-  spells: PropTypes.arrayOf(PropTypes.object),
-  updateSpell: PropTypes.func,
-});
 
 export default SpellBooleanEditor;

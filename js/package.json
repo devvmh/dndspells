@@ -8,47 +8,39 @@
   "license": "UNLICENSED",
   "scripts": {
     "build": "webpack --config webpack.config.js",
-    "build:watch": "webpack --config webpack.config.js --watch",
+    "build:watch": "webpack --config webpack.config.js --mode development --watch",
     "build:e2e": "webpack --config webpack.config.js --env e2e",
-    "lint": "eslint --ext js,jsx --fix src",
+    "lint": "eslint .",
     "test": "jest",
     "e2e": "playwright test",
     "e2e:report": "playwright show-report e2e-results/report"
   },
   "dependencies": {
     "lodash": "^4.18.1",
-    "lodash.groupby": "^4.6.0",
-    "lodash.omit": "^4.5.0",
-    "lodash.omitby": "^4.6.0",
-    "prop-types": "^15.7.2",
-    "react": "^17.0.1",
-    "react-dom": "^17.0.1",
-    "whatwg-fetch": "^3.4.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@babel/core": "^7.12.3",
-    "@babel/eslint-parser": "^7.12.1",
-    "@babel/plugin-proposal-class-properties": "^7.12.1",
-    "@babel/preset-env": "^7.12.1",
-    "@babel/preset-react": "^7.12.1",
+    "@babel/core": "^8.1.7",
+    "@babel/preset-env": "^8.1.5",
+    "@babel/preset-react": "^8.1.5",
+    "@eslint/js": "^9.39.5",
     "@playwright/test": "1.66.0",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^12.1.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "babel-jest": "^30.5.2",
-    "babel-loader": "^8.1.0",
-    "eslint": "^7.12.1",
-    "eslint-config-airbnb": "^18.2.0",
-    "eslint-plugin-immutable": "^1.0.0",
-    "eslint-plugin-import": "^2.22.1",
-    "eslint-plugin-jsx-a11y": "^6.4.1",
-    "eslint-plugin-react": "^7.21.5",
-    "eslint-plugin-react-hooks": "^4.2.0",
+    "babel-loader": "^10.1.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "webpack": "^5.2.0",
-    "webpack-bundle-tracker": "0.4.3",
-    "webpack-cli": "^4.1.0"
+    "webpack": "^5.113.0",
+    "webpack-bundle-tracker": "^3.2.4",
+    "webpack-cli": "^7.3.3"
   },
   "jest": {
     "testEnvironment": "jsdom",
@@ -58,5 +50,11 @@
     "setupFilesAfterEnv": [
       "<rootDir>/tests/setup.js"
     ]
+  },
+  "overrides": {
+    "glob": "^15.0.3",
+    "test-exclude": {
+      "minimatch": "^11.0.12"
+    }
   }
 }
