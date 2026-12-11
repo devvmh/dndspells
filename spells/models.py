@@ -23,7 +23,7 @@ class CasterClass(Model):
     (WARLOCK, 'Warlock'),
     (WIZARD, 'Wizard')
   )
-  name = CharField(max_length=255, primary_key=True, choices=CLASSES)
+  name = CharField(max_length=255, primary_key=True)
   def __str__(self): return self.name
 
 class SpellSource(Model):
@@ -37,7 +37,8 @@ class SpellSource(Model):
     (TCE, "Tasha's Cauldron of Everything"),
     (KPDM, "Kobold Press Deep Magic")
   )
-  name = CharField(max_length=255, primary_key=True, choices=SOURCES)
+  name = CharField(max_length=255, primary_key=True)  # 5etools code, lowercase
+  full_name = CharField(max_length=255, blank=True)
   def __str__(self): return self.name
 
 class Spell(Model):
@@ -58,5 +59,12 @@ class Spell(Model):
   components = CharField(max_length=2048)
   duration = CharField(max_length=255)
   description = TextField()
+  page = PositiveIntegerField(null=True, blank=True)
+  raw = JSONField(null=True, blank=True)  # the 5etools entry, for imported spells
+
+  class Meta:
+    constraints = [
+      UniqueConstraint(fields=['source', 'name'], name='unique_spell_per_source'),
+    ]
 
   def __str__(self): return self.name
