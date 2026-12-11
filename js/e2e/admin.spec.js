@@ -1,8 +1,7 @@
 // These tests change spells on the server. afterEach puts them back, even
 // when a test fails, so the other tests see the fixture data.
-const { test, expect } = require('@playwright/test');
 const {
-  fetchSpell, fixtureSpell, logIn, openSite, spellRow, tab,
+  expect, test, fetchSpell, fixtureSpell, logIn, openSite, spellRow, tab,
 } = require('./helpers');
 
 test.afterEach(async ({ page }) => {

@@ -1,8 +1,25 @@
 // Shared helpers for the end-to-end tests. The server's data is
 // spells/tests/fixtures/spells.json: four Player's Handbook spells (Sacred
 // Flame, Detect Magic, Aid, Fireball) and one Xanathar's spell (Absorb Elements).
-const { expect } = require('@playwright/test');
+const { test: base, expect } = require('@playwright/test');
 const FIXTURE = require('../../spells/tests/fixtures/spells.json');
+
+// Every test fails on uncaught errors or console.error in the page. The
+// anonymous login check gets a 403, which the browser logs as a failed
+// resource; that one is expected.
+const test = base.extend({
+  page: async ({ page }, use) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) {
+        errors.push(message.text());
+      }
+    });
+    await use(page);
+    expect(errors, 'errors in the page').toEqual([]);
+  },
+});
 
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || 'e2e-password';
 
@@ -50,6 +67,8 @@ const fetchSpell = async (request, id) => {
 };
 
 module.exports = {
+  expect,
+  test,
   fetchSpell,
   fixtureSpell,
   headings,

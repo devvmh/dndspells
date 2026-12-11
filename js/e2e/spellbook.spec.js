@@ -1,6 +1,5 @@
-const { test, expect } = require('@playwright/test');
 const {
-  openSite, selectWithPrompt, spellNames, tab,
+  expect, test, openSite, selectWithPrompt, spellNames, tab,
 } = require('./helpers');
 
 const addSpell = (page, name) => selectWithPrompt(page, '-- Add spell --').selectOption({ label: name });

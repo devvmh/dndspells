@@ -1,6 +1,5 @@
-const { test, expect } = require('@playwright/test');
 const {
-  headings, openSite, spellNames, spellRow, tab,
+  expect, test, headings, openSite, spellNames, spellRow, tab,
 } = require('./helpers');
 
 test('a first-time visitor sees the spell list grouped by level', async ({ page }) => {

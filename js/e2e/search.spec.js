@@ -1,6 +1,5 @@
-const { test, expect } = require('@playwright/test');
 const {
-  openSite, spellNames, tab,
+  expect, test, openSite, spellNames, tab,
 } = require('./helpers');
 
 test('a visitor searches by name and description, then follows the share link', async ({ page }) => {
@@ -33,16 +32,12 @@ test('a visitor searches by name and description, then follows the share link', 
 });
 
 // Shared links used to crash the app for visitors who had never opened the
-// search tab.
+// search tab. (Page errors fail any test; see helpers.js.)
 test('a first-time visitor opens a shared spell link', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-
   await openSite(page, '/?spell=Fireball');
 
   await expect(tab(page, 'Search spells')).toHaveCSS('font-weight', '700');
   await expect(page.getByLabel('Search spells by name:')).toHaveValue('Fireball');
   await expect(spellNames(page)).toHaveText(['Fireball']);
   await expect(page.locator('.desc-8')).toContainText('Range:150 feet');
-  expect(errors).toEqual([]);
 });

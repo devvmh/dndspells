@@ -1,6 +1,5 @@
-const { test, expect } = require('@playwright/test');
 const {
-  headings, openSite, selectWithPrompt, spellNames,
+  expect, test, headings, openSite, selectWithPrompt, spellNames,
 } = require('./helpers');
 
 const ALL_PHB = ['Sacred Flame', 'Detect Magic', 'Aid', 'Fireball'];
