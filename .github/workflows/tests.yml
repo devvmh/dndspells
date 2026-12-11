@@ -1,0 +1,80 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: '3.13'
+  NODE_VERSION: '24'
+
+jobs:
+  django:
+    name: Django
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: python -m venv venv313 && venv313/bin/pip install -r requirements.txt
+      - run: venv313/bin/python manage.py test --settings=dndspells.settings_test
+
+  jest:
+    name: Jest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: js/package-lock.json
+      - run: npm ci
+      - run: npx jest
+        env:
+          BROWSERSLIST_IGNORE_OLD_DATA: '1'
+
+  e2e:
+    name: End-to-end (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: js/package-lock.json
+      - run: python -m venv venv313 && venv313/bin/pip install -r requirements.txt
+      - run: npm ci
+        working-directory: js
+      - run: npx playwright install --with-deps chromium
+        working-directory: js
+      - run: npm run build:e2e
+        working-directory: js
+      - run: npm run e2e
+        working-directory: js
+      # Videos and traces of every test. Download the artifact, unzip it, and
+      # run `npx playwright show-report <folder>` from js/.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: js/e2e-results/report
+          retention-days: 30

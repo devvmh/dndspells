@@ -8,6 +8,19 @@ from spells.models import CasterClass, Spell, SpellSource
 FIXTURE = json.loads((Path(__file__).parent / 'fixtures' / 'spells.json').read_text())
 
 
+def load_fixture():
+  """Create the fixture's classes, sources and spells (with their ids)."""
+  for name in FIXTURE['classes']:
+    CasterClass.objects.create(name=name)
+  for name in FIXTURE['sources']:
+    SpellSource.objects.create(name=name)
+  for data in FIXTURE['spells']:
+    data = dict(data)
+    classes = data.pop('classes')
+    source = data.pop('source')
+    Spell.objects.create(**data, source_id=source).classes.set(classes)
+
+
 class SpellDataTestCase(TestCase):
   """Loads fixtures/spells.json: four SRD spells plus one Xanathar's spell.
 
@@ -17,15 +30,7 @@ class SpellDataTestCase(TestCase):
 
   @classmethod
   def setUpTestData(cls):
-    for name in FIXTURE['classes']:
-      CasterClass.objects.create(name=name)
-    for name in FIXTURE['sources']:
-      SpellSource.objects.create(name=name)
-    for data in FIXTURE['spells']:
-      data = dict(data)
-      classes = data.pop('classes')
-      source = data.pop('source')
-      Spell.objects.create(**data, source_id=source).classes.set(classes)
+    load_fixture()
 
   @staticmethod
   def fixture_spell(name):

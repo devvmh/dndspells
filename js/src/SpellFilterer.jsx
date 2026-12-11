@@ -167,7 +167,7 @@ class SpellFilterer extends Component {
   groupedSpellAddHeadings = (key) => {
     const { groupByLevel, groupBySchool } = this.props.state.checkboxes;
     const levelHeading = (level) => (
-      level === 'cantrip' ? 'Cantrips' : `${key} Level Spells`
+      level === 'cantrip' ? 'Cantrips' : `${level} Level Spells`
     );
     if (groupByLevel && groupBySchool) {
       const [key1, key2] = key.split('.');
