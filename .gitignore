@@ -10,3 +10,4 @@ js/dist/
 js/webpack-stats.json
 js/package-lock.json
 static
+js/e2e-results/
