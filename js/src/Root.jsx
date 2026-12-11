@@ -60,9 +60,8 @@ class Root extends Component {
         ? savedState
         : DEFAULT_STATE
     );
-    Object.assign(newState, this.handleQueryParams(newState));
     // eslint-disable-next-line immutable/no-mutation
-    this.state = { spells: [], ...newState };
+    this.state = { spells: [], ...this.handleQueryParams(newState) };
   }
 
   componentDidMount = () => {
@@ -75,17 +74,25 @@ class Root extends Component {
     this.setState(state);
   }
 
+  // A shared link (?spell=<name>) opens the search tab with that query. The
+  // search tab may never have been opened before, so its state may not exist.
   handleQueryParams = (state) => {
     const spellName = getQueryParamByName('spell');
-    const newState = { ...state };
-    if (spellName) {
-      /* eslint-disable immutable/no-mutation */
-      newState.tabIndex = 2; // search spells
-      newState.tabState[2].query = spellName;
-      /* eslint-enable immutable/no-mutation */
+    if (!spellName) {
+      return state;
     }
-
-    return newState;
+    return {
+      ...state,
+      tabIndex: 2, // search spells
+      tabState: {
+        ...state.tabState,
+        2: {
+          searchDesc: false,
+          ...state.tabState[2],
+          query: spellName,
+        },
+      },
+    };
   }
 
   handleTabChange = (tabIndex) => () => {

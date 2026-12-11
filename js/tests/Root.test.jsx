@@ -207,14 +207,31 @@ describe('search tab', () => {
     expect(shownSpells(container)).toEqual(['Fireball']);
   });
 
-  // Known bug: handleQueryParams writes to tabState[2] before it exists, so a
-  // shared ?spell= link crashes the app for anyone who has never used the
-  // search tab. Remove `.failing` once fixed.
-  test.failing('a shared link opens the search for a first-time visitor', async () => {
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+  // This used to crash: the search tab's state didn't exist yet.
+  test('a shared link opens the search for a first-time visitor', async () => {
     window.history.replaceState({}, '', '/?spell=Fireball');
     const { container } = await renderApp();
+    expect(screen.getByLabelText('Search spells by name:')).toHaveValue('Fireball');
+    expect(screen.getByLabelText('Search descriptions too:')).not.toBeChecked();
     expect(shownSpells(container)).toEqual(['Fireball']);
+  });
+
+  test('a shared link keeps the visitor\'s other search settings', async () => {
+    saveState({ tabState: { 2: { query: 'aid', searchDesc: true } } });
+    window.history.replaceState({}, '', '/?spell=Fireball');
+    await renderApp();
+    expect(screen.getByLabelText('Search spells by name:')).toHaveValue('Fireball');
+    expect(screen.getByLabelText('Search descriptions too:')).toBeChecked();
+  });
+
+  test('opening a shared link does not leak into the next fresh visit', async () => {
+    window.history.replaceState({}, '', '/?spell=Fireball');
+    const first = await renderApp();
+    first.unmount();
+    window.localStorage.clear();
+    window.history.replaceState({}, '', '/');
+    await renderApp();
+    expect(screen.getByDisplayValue('--Any class--')).toBeInTheDocument();
   });
 });
 
