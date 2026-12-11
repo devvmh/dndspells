@@ -59,12 +59,19 @@ const saveState = (state, key = 'state:5e') => window.localStorage.setItem(key, 
   ...state,
 }));
 
-// Serve the page as another edition (see TEST_CONFIG in setup.js).
-const useEdition = (edition) => {
+// Change the page's config (TEST_CONFIG in setup.js).
+const changeConfig = (changes) => {
   const element = document.getElementById('app-config');
-  element.textContent = JSON.stringify({ ...JSON.parse(element.textContent), edition });
+  element.textContent = JSON.stringify({ ...JSON.parse(element.textContent), ...changes });
   resetConfig();
 };
+
+const useEdition = (edition) => changeConfig({ edition });
+
+const BOTH_EDITIONS = [
+  { slug: '5e', label: '5e (2014)', path: '/5e/' },
+  { slug: '5.5e', label: '5.5e (2024)', path: '/5.5e/' },
+];
 
 // Names in the spell table, in display order.
 const shownSpells = (container) => Array.from(
@@ -402,5 +409,29 @@ describe('logged-in admins', () => {
     await user.click(ritual);
     await user.click(concentration);
     expect(patchesTo(fetchMock, '/5e/api/spells/8/')).toEqual([{ ritual: true }, { concentration: true }]);
+  });
+});
+
+describe('edition switcher', () => {
+  test('is hidden while the site offers one edition', async () => {
+    await renderApp();
+    expect(screen.queryByRole('link', { name: '5e (2014)' })).not.toBeInTheDocument();
+  });
+
+  test('links to each edition and marks the current one', async () => {
+    changeConfig({ editions: BOTH_EDITIONS });
+    await renderApp();
+    expect(screen.getByRole('link', { name: '5e (2014)' })).toHaveAttribute('aria-current', 'page');
+    const other = screen.getByRole('link', { name: '5.5e (2024)' });
+    expect(other).toHaveAttribute('href', '/5.5e/');
+    expect(other).not.toHaveAttribute('aria-current');
+  });
+
+  test('keeps a shared spell when switching', async () => {
+    changeConfig({ editions: BOTH_EDITIONS });
+    window.history.replaceState({}, '', '/5e/?spell=Fire Bolt');
+    await renderApp();
+    expect(screen.getByRole('link', { name: '5.5e (2024)' }))
+      .toHaveAttribute('href', '/5.5e/?spell=Fire%20Bolt');
   });
 });

@@ -7,11 +7,12 @@ import os
 
 from django.core.exceptions import ImproperlyConfigured
 
+# path: where the web server serves the edition's app.
 # sources: the order the source picker lists them in; others follow by name.
 EDITIONS = {
-  '5e': {'label': '5e (2014)', 'cookie_suffix': '5e',
+  '5e': {'label': '5e (2014)', 'path': '/5e/', 'cookie_suffix': '5e',
          'default_sources': ['phb'], 'sources': ['phb', 'xge', 'tce']},
-  '5.5e': {'label': '5.5e (2024)', 'cookie_suffix': '55e',
+  '5.5e': {'label': '5.5e (2024)', 'path': '/5.5e/', 'cookie_suffix': '55e',
            'default_sources': ['xphb'], 'sources': ['xphb', 'xge', 'tce']},
 }
 

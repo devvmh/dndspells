@@ -3,6 +3,8 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 
+from dndspells.editions import EDITIONS
+
 from .models import *
 
 def app_config():
@@ -18,6 +20,9 @@ def app_config():
     'classes': list(CasterClass.objects.values()),
     'sources': sources,
     'defaultSources': settings.DEFAULT_SOURCES,
+    # For the edition switcher, which is hidden unless there are two.
+    'editions': [{'slug': slug, 'label': EDITIONS[slug]['label'], 'path': EDITIONS[slug]['path']}
+                 for slug in settings.ACTIVE_EDITIONS],
   }
 
 def index(request):

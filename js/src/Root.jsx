@@ -6,6 +6,7 @@ import SpellFilterer from './SpellFilterer';
 import SpellTextSearch from './SpellTextSearch';
 import SpellBooleanEditor from './SpellBooleanEditor';
 import SourceSelector from './SourceSelector';
+import EditionSwitcher from './EditionSwitcher';
 import { getQueryParamByName } from './util';
 import { getConfig } from './config';
 
@@ -206,6 +207,7 @@ class Root extends Component {
     const filteredTabs = this.state.authenticated ? tabs : _.omitBy(tabs, (t) => t.needs_auth);
     return (
       <div>
+        <EditionSwitcher />
         {Object.keys(filteredTabs).map((index) => {
           const tab = tabs[index];
           const fontWeight = tabIndex.toString() === index ? 'bold' : 'normal';
