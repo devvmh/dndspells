@@ -1,8 +1,7 @@
 """
 The 5etools converter (spells/fivetools.py).
 
-Inputs are invented text in 5etools' format, never copied from 5etools data
-(see R17 in the migration notes: no non-open data in the repo).
+Inputs are invented text in 5etools' format.
 """
 from django.test import SimpleTestCase
 
