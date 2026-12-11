@@ -46,7 +46,7 @@
     "eslint-plugin-react-hooks": "^4.2.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "webpack": "^5.2.0",
+    "webpack": "^5.113.0",
     "webpack-bundle-tracker": "0.4.3",
     "webpack-cli": "^4.1.0"
   },
