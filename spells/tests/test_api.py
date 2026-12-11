@@ -4,6 +4,7 @@ The REST API the React frontend talks to (/api/spells/...).
 These pin down the response shape and permissions so the upgrade and the
 5e/5.5e split can't change them by accident.
 """
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client
 
@@ -122,11 +123,9 @@ class AnonymousWriteTests(SpellDataTestCase):
     self.assertEqual(self.client.delete('/api/spells/8/').status_code, 403)
     self.assertTrue(Spell.objects.filter(id=8).exists())
 
-  def test_login_check_fails(self):
+  def test_whoami(self):
     """Root.jsx decides whether to show the editing tabs with this request."""
-    response = self.client.patch(
-      '/api/spells/1/', {'name': 'Aid'}, content_type='application/json')
-    self.assertEqual(response.status_code, 403)
+    self.assertEqual(self.client.get('/api/whoami/').json(), {'authenticated': False})
 
 
 class AdminWriteTests(SpellDataTestCase):
@@ -174,13 +173,16 @@ class AdminWriteTests(SpellDataTestCase):
     response = self.patch(8, {'classes': ['Necromancer']})
     self.assertEqual(response.status_code, 400)
 
+  def test_whoami(self):
+    self.assertEqual(self.client.get('/api/whoami/').json(), {'authenticated': True})
+
   def test_csrf_required(self):
-    """The frontend sends the csrftoken cookie back as X-CSRFToken."""
+    """The frontend sends the CSRF cookie back as X-CSRFToken."""
     client = Client(enforce_csrf_checks=True)
     client.force_login(self.admin)
     self.assertEqual(self.patch(8, {'ritual': True}, client=client).status_code, 403)
 
-    client.get('/admin/')  # renders a form, which sets the csrftoken cookie
-    token = client.cookies['csrftoken'].value
+    client.get('/admin/')  # renders a form, which sets the CSRF cookie
+    token = client.cookies[settings.CSRF_COOKIE_NAME].value
     response = self.patch(8, {'ritual': True}, client=client, HTTP_X_CSRFTOKEN=token)
     self.assertEqual(response.status_code, 200)

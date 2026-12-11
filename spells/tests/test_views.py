@@ -3,8 +3,10 @@ import re
 from io import StringIO
 
 from django.core.management import call_command
-from django.test import TestCase
+from django.core.handlers.wsgi import WSGIHandler
+from django.test import RequestFactory, TestCase
 
+from spells.models import SpellSource
 from .base import FIXTURE, SpellDataTestCase
 
 
@@ -15,14 +17,40 @@ class IndexPageTests(SpellDataTestCase):
     self.assertTemplateUsed(response, 'index.html')
     self.assertContains(response, '<div id="root"></div>', html=True)
 
-  def test_passes_classes_to_frontend(self):
-    """index.jsx reads window.classes as a list of {name: ...} objects."""
-    response = self.client.get('/')
-    match = re.search(r'var classes = (\[.*?\])</script>', response.content.decode())
+  def app_config(self, html=None):
+    """The settings js/src/config.js reads from the page."""
+    html = html or self.client.get('/').content.decode()
+    match = re.search(r'<script id="app-config" type="application/json">(.*?)</script>', html)
     self.assertIsNotNone(match)
-    self.assertEqual(
-      sorted(c['name'] for c in json.loads(match.group(1))),
-      FIXTURE['classes'])
+    return json.loads(match.group(1))
+
+  def test_passes_config_to_frontend(self):
+    config = self.app_config()
+    self.assertEqual(config['edition'], '5e')
+    self.assertEqual(config['apiBase'], '/api/')
+    self.assertEqual(config['adminBase'], '/admin/')
+    self.assertEqual(config['csrfCookieName'], 'csrftoken_5e')
+    self.assertEqual(sorted(c['name'] for c in config['classes']), FIXTURE['classes'])
+    self.assertEqual(config['defaultSources'], ['phb'])
+
+  def test_paths_include_the_url_prefix(self):
+    """Under /5e/, the web server passes the prefix as SCRIPT_NAME."""
+    # The test client ignores SCRIPT_NAME, so go through the real WSGI handler.
+    environ = RequestFactory().get('/', SCRIPT_NAME='/5e', PATH_INFO='/').environ
+    body = b''.join(WSGIHandler()(environ, lambda status, headers: None))
+    config = self.app_config(body.decode())
+    self.assertEqual(config['apiBase'], '/5e/api/')
+    self.assertEqual(config['adminBase'], '/5e/admin/')
+
+  def test_sources_in_the_editions_order(self):
+    SpellSource.objects.create(name='abc')
+    self.assertEqual(self.app_config()['sources'], ['phb', 'xge', 'tce', 'abc', 'kpdm'])
+
+  def test_cookie_names(self):
+    """Each edition's app has its own cookies, since they share a host."""
+    self.client.get('/admin/login/')
+    self.assertIn('csrftoken_5e', self.client.cookies)
+    self.assertNotIn('csrftoken', self.client.cookies)
 
   def test_includes_webpack_bundle(self):
     response = self.client.get('/')

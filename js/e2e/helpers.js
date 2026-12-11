@@ -4,9 +4,8 @@
 const { test: base, expect } = require('@playwright/test');
 const FIXTURE = require('../../spells/tests/fixtures/spells.json');
 
-// Every test fails on uncaught errors or console.error in the page. The
-// anonymous login check gets a 403, which the browser logs as a failed
-// resource; that one is expected.
+// Every test fails on uncaught errors or console.error in the page, except
+// failed resource loads, which the browser also logs as errors.
 const test = base.extend({
   page: async ({ page }, use) => {
     const errors = [];

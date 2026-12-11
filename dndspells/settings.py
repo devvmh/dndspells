@@ -45,7 +45,12 @@ SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
 EDITION = editions.current_edition(os.environ)
 EDITION_LABEL = editions.EDITIONS[EDITION]['label']
 DEFAULT_SOURCES = editions.EDITIONS[EDITION]['default_sources']
+SOURCE_ORDER = editions.EDITIONS[EDITION]['sources']
 ACTIVE_EDITIONS = editions.active_editions(os.environ)
+
+# Both editions' apps share a host, so each needs its own cookie names.
+SESSION_COOKIE_NAME = 'sessionid_' + editions.EDITIONS[EDITION]['cookie_suffix']
+CSRF_COOKIE_NAME = 'csrftoken_' + editions.EDITIONS[EDITION]['cookie_suffix']
 
 # Application definition
 

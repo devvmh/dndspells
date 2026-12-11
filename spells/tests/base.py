@@ -22,11 +22,8 @@ def load_fixture():
 
 
 class SpellDataTestCase(TestCase):
-  """Loads fixtures/spells.json: four SRD spells plus one Xanathar's spell.
-
-  Aid is id 1, as in production: the frontend's login check PATCHes
-  /api/spells/1/ with {"name": "Aid"}.
-  """
+  """Loads fixtures/spells.json: four SRD spells plus one Xanathar's spell,
+  with their production ids."""
 
   @classmethod
   def setUpTestData(cls):
