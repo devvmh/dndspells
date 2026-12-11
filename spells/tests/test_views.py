@@ -46,6 +46,12 @@ class IndexPageTests(SpellDataTestCase):
     SpellSource.objects.create(name='abc')
     self.assertEqual(self.app_config()['sources'], ['phb', 'xge', 'tce', 'abc', 'kpdm'])
 
+  def test_editions_for_the_switcher(self):
+    self.assertEqual(self.app_config()['editions'],
+                     [{'slug': '5e', 'label': '5e (2014)', 'path': '/5e/'}])
+    with self.settings(ACTIVE_EDITIONS=['5e', '5.5e']):
+      self.assertEqual([e['path'] for e in self.app_config()['editions']], ['/5e/', '/5.5e/'])
+
   def test_cookie_names(self):
     """Each edition's app has its own cookies, since they share a host."""
     self.client.get('/admin/login/')
