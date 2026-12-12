@@ -48,6 +48,10 @@ DEFAULT_SOURCES = editions.EDITIONS[EDITION]['default_sources']
 SOURCE_ORDER = editions.EDITIONS[EDITION]['sources']
 ACTIVE_EDITIONS = editions.active_editions(os.environ)
 
+# Whether browsers may cache the spell list until the spells change (see
+# spells/apiconfig.py). On unless DND_CACHE_SPELL_LIST is 0/false/no.
+CACHE_SPELL_LIST = os.environ.get('DND_CACHE_SPELL_LIST', '').lower() not in ('0', 'false', 'no')
+
 # Both editions' apps share a host, so each needs its own cookie names.
 SESSION_COOKIE_NAME = 'sessionid_' + editions.EDITIONS[EDITION]['cookie_suffix']
 CSRF_COOKIE_NAME = 'csrftoken_' + editions.EDITIONS[EDITION]['cookie_suffix']

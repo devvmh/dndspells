@@ -36,6 +36,7 @@ already set in the environment take precedence over the file.
 | `DJANGO_ALLOWED_HOSTS` (comma-separated) | none |
 | `DND_EDITION` (`5e` or `5.5e`): the edition this app serves | `5e` |
 | `DND_ACTIVE_EDITIONS` (comma-separated): the editions the switcher offers | `5e` |
+| `DND_CACHE_SPELL_LIST` (`0`/`false`/`no` to turn off): browsers keep the spell list until the spells change | on |
 
 Each edition has its own database, `db-<edition>.sqlite3` (`db-5e.sqlite3`,
 `db-5.5e.sqlite3`). Create one with

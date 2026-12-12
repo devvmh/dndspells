@@ -13,7 +13,7 @@ from django.core.management.base import CommandError
 from django.test import SimpleTestCase, TestCase
 
 from spells import fivetools as f
-from spells.models import Spell, SpellSource
+from spells.models import Spell, SpellSource, data_version
 
 
 def make_spell(name, source='XPHB', **extra):
@@ -113,6 +113,18 @@ class ImportCommandTests(TestCase):
     spell = Spell.objects.get(name='Glow Worm')
     self.assertEqual((spell.id, spell.level), (spell_id, '2nd'))
     self.assertEqual(self.classes('Glow Worm'), ['Wizard'])
+
+  def test_changes_the_data_version(self):
+    """So browsers fetch the spell list again."""
+    self.run_import([make_spell('Glow Worm')])
+    version = data_version()
+    self.run_import([make_spell('Glow Worm')])
+    self.assertEqual(data_version(), version)
+    self.run_import([make_spell('Glow Worm', level=2)])
+    self.assertNotEqual(data_version(), version)
+    version = data_version()
+    self.run_import([make_spell('Glow Worm', level=2)], '--classes', 'Wizard')
+    self.assertNotEqual(data_version(), version)
 
   def test_same_name_in_another_source_is_a_different_spell(self):
     SpellSource.objects.create(name='phb')

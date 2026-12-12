@@ -8,7 +8,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client
 
-from spells.models import Spell
+from spells.models import CasterClass, Spell, data_version
 from .base import SpellDataTestCase
 
 SPELL_FIELDS = {
@@ -191,3 +191,53 @@ class AdminWriteTests(SpellDataTestCase):
     token = client.cookies[settings.CSRF_COOKIE_NAME].value
     response = self.patch(8, {'ritual': True}, client=client, HTTP_X_CSRFTOKEN=token)
     self.assertEqual(response.status_code, 200)
+
+
+class SpellListCacheTests(SpellDataTestCase):
+  """The page fetches spells.json?v=<data_version()>, which browsers keep
+  until the spells change."""
+
+  def setUp(self):
+    self.admin = User.objects.create_superuser('admin', 'admin@example.com', 'pw')
+
+  def test_versioned_list_is_cached(self):
+    response = self.client.get(f'/api/spells.json?v={data_version()}')
+    self.assertEqual(response['Cache-Control'], 'public, max-age=31536000, immutable')
+    self.assertEqual(len(response.json()), 5)
+
+  def test_unversioned_list_is_not(self):
+    self.assertFalse(self.client.get('/api/spells.json').has_header('Cache-Control'))
+
+  def test_caching_can_be_turned_off(self):
+    with self.settings(CACHE_SPELL_LIST=False):
+      response = self.client.get(f'/api/spells.json?v={data_version()}')
+    self.assertFalse(response.has_header('Cache-Control'))
+
+  def test_list_does_not_vary_by_cookie(self):
+    """Visitors' cookies change as they switch editions; a cached list
+    that varied by them would rarely be reused."""
+    self.client.force_login(self.admin)
+    response = self.client.get(f'/api/spells.json?v={data_version()}')
+    self.assertNotIn('Cookie', response.get('Vary', ''))
+
+  def test_version_changes_with_the_spells(self):
+    self.client.force_login(self.admin)
+    versions = [data_version()]
+    def changed():
+      versions.append(data_version())
+      return versions[-1] != versions[-2]
+
+    self.client.get('/api/spells.json')
+    self.assertFalse(changed())
+    self.client.patch('/api/spells/8/', {'ritual': True}, content_type='application/json')
+    self.assertTrue(changed())
+    self.client.patch('/api/spells/8/', {'classes': ['Bard']}, content_type='application/json')
+    self.assertTrue(changed())
+    Spell.objects.get(id=1).classes.add('Bard')
+    self.assertTrue(changed())
+    CasterClass.objects.get(name='Bard').spell_set.remove(1)
+    self.assertTrue(changed())
+    Spell.objects.create(name='New', level='1st', school='Evocation', description='')
+    self.assertTrue(changed())
+    Spell.objects.get(name='New').delete()
+    self.assertTrue(changed())

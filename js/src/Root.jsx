@@ -182,8 +182,12 @@ class Root extends Component {
     });
   }
 
+  // The version changes whenever the spells do, so the browser can cache each
+  // version's list (see spells/apiconfig.py). There's none if caching is off.
   fetchAllSpells = () => {
-    window.fetch(`${getConfig().apiBase}spells.json`, {
+    const { apiBase, dataVersion } = getConfig();
+    const query = dataVersion ? `?v=${encodeURIComponent(dataVersion)}` : '';
+    window.fetch(`${apiBase}spells.json${query}`, {
       method: 'GET',
     }).then((response) => response.json()).then((payload) => {
       this.setState((prevState) => ({

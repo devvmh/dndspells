@@ -1,6 +1,9 @@
 from __future__ import unicode_literals
 
 from django.db.models import *
+from django.db.models.signals import m2m_changed
+from django.dispatch import receiver
+from django.utils import timezone
 
 class CasterClass(Model):
   ARTIFICER = 'Artificer'
@@ -61,6 +64,9 @@ class Spell(Model):
   description = TextField()
   page = PositiveIntegerField(null=True, blank=True)
   raw = JSONField(null=True, blank=True)  # the 5etools entry, for imported spells
+  # When the spell or its classes last changed. Browsers cache the spell list
+  # until one of these changes (see data_version).
+  updated = DateTimeField(auto_now=True)
 
   class Meta:
     constraints = [
@@ -68,3 +74,24 @@ class Spell(Model):
     ]
 
   def __str__(self): return self.name
+
+
+def data_version():
+  """Changes whenever a spell is added, changed or deleted."""
+  latest = Spell.objects.aggregate(count=Count('id'), updated=Max('updated'))
+  updated = latest['updated'].timestamp() if latest['updated'] else 0
+  return f"{latest['count']}.{int(updated * 1_000_000)}"
+
+
+@receiver(m2m_changed, sender=Spell.classes.through)
+def classes_changed(sender, instance, action, reverse, pk_set, **kwargs):
+  """Changing a spell's classes doesn't save the spell, so mark it updated."""
+  if not action.startswith('post_'):
+    return
+  if not reverse:
+    spells = Spell.objects.filter(pk=instance.pk)
+  elif pk_set:
+    spells = Spell.objects.filter(pk__in=pk_set)
+  else:  # a class's spells were cleared, and which ones isn't known
+    spells = Spell.objects.all()
+  spells.update(updated=timezone.now())

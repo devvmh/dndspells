@@ -20,6 +20,8 @@ def app_config():
     'classes': list(CasterClass.objects.order_by('name').values()),
     'sources': sources,
     'defaultSources': settings.DEFAULT_SOURCES,
+    # None when caching is off: the frontend then asks for the unversioned list.
+    'dataVersion': data_version() if settings.CACHE_SPELL_LIST else None,
     # For the edition switcher, which is hidden unless there are two.
     'editions': [{'slug': slug, 'label': EDITIONS[slug]['label'], 'path': EDITIONS[slug]['path']}
                  for slug in settings.ACTIVE_EDITIONS],
