@@ -98,7 +98,7 @@ class Command(BaseCommand):
     for k in changed:
       setattr(spell, k, fields[k])
     if changed:
-      spell.save(update_fields=changed)
+      spell.save(update_fields=changed + ['updated'])
     old_classes = set(spell.classes.values_list('name', flat=True))
     if old_classes != set(classes):
       spell.classes.set(classes)

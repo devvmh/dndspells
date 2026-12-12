@@ -24,7 +24,7 @@ const respond = (ok, body) => Promise.resolve({
 const mockApi = ({ loggedIn = false } = {}) => {
   const fetchMock = jest.fn((url, options = {}) => {
     const method = options.method || 'GET';
-    if (method === 'GET' && url === '/5e/api/spells.json') {
+    if (method === 'GET' && ['/5e/api/spells.json?v=5.1765500000000000', '/5e/api/spells.json'].includes(url)) {
       return respond(true, SPELLS);
     }
     if (method === 'GET' && url === '/5e/api/whoami/') {
@@ -99,8 +99,15 @@ describe('loading', () => {
 
   test('fetches all spells once', async () => {
     const { fetchMock } = await renderApp();
-    const gets = fetchMock.mock.calls.filter(([url]) => url === '/5e/api/spells.json');
+    const gets = fetchMock.mock.calls.filter(([url]) => url === '/5e/api/spells.json?v=5.1765500000000000');
     expect(gets).toHaveLength(1);
+  });
+
+  test('fetches the unversioned list when caching is off', async () => {
+    changeConfig({ dataVersion: null });
+    const { container, fetchMock } = await renderApp();
+    expect(fetchMock).toHaveBeenCalledWith('/5e/api/spells.json', expect.anything());
+    expect(shownSpells(container)).toHaveLength(4);
   });
 
   test('checks login without changing anything', async () => {

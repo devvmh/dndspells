@@ -52,7 +52,7 @@ config() { # page, field
   python3 -c '
 import json, re, sys
 m = re.search(r"<script id=\"app-config\" type=\"application/json\">(.*?)</script>", sys.stdin.read())
-print(json.loads(m.group(1))[sys.argv[1]] if m else "no config")' "$2" <<< "$1"
+print(json.loads(m.group(1)).get(sys.argv[1]) if m else "no config")' "$2" <<< "$1"
 }
 
 test_app() { # path the app is served under, without the trailing slash
@@ -105,6 +105,15 @@ print(json.dumps({"total": len(spells), **dict(sorted(counts.items()))}))
   check "spell ids and names unchanged" "$(expected_fingerprint "$edition")" "$fingerprint"
   check "API filter ?source=xge" "$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("xge", 0))' "$counts")" \
     "$(curl -s "$BASE_URL$app/api/spells.json?source=xge" | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')"
+  version=$(config "$page" dataVersion)
+  headers=$(curl -s -o /dev/null -D - "$BASE_URL$app/api/spells.json?v=$version")
+  if [ "$version" = None ]; then
+    echo "      (spell list caching is off: DND_CACHE_SPELL_LIST)"
+  else
+    check "versioned spell list cached for a year" "public, max-age=31536000, immutable" \
+      "$(grep -i '^cache-control:' <<< "$headers" | cut -d' ' -f2- | tr -d '\r')"
+  fi
+  check "spell list doesn't vary by cookie" "" "$(grep -i '^vary:' <<< "$headers" | grep -io cookie)"
   check "anonymous PATCH refused" 403 "$(curl -s -o /dev/null -w '%{http_code}' -X PATCH \
     -H 'Content-Type: application/json' -d '{"name":"Aid"}' "$BASE_URL$app/api/spells/1/")"
 }

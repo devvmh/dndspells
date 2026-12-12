@@ -11,6 +11,7 @@ export const TEST_CONFIG = {
   classes: fixture.classes.map((name) => ({ name })),
   sources: ['phb', 'xge', 'tce'],
   defaultSources: ['phb'],
+  dataVersion: '5.1765500000000000',
   editions: [{ slug: '5e', label: '5e (2014)', path: '/5e/' }],
 };
 

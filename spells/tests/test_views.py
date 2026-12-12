@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.core.handlers.wsgi import WSGIHandler
 from django.test import RequestFactory, TestCase
 
-from spells.models import CasterClass, SpellSource
+from spells.models import CasterClass, SpellSource, data_version
 from .base import FIXTURE, SpellDataTestCase
 
 
@@ -32,6 +32,7 @@ class IndexPageTests(SpellDataTestCase):
     self.assertEqual(config['csrfCookieName'], 'csrftoken_5e')
     self.assertEqual([c['name'] for c in config['classes']], sorted(FIXTURE['classes']))
     self.assertEqual(config['defaultSources'], ['phb'])
+    self.assertEqual(config['dataVersion'], data_version())
 
   def test_paths_include_the_url_prefix(self):
     """Under /5e/, the web server passes the prefix as SCRIPT_NAME."""
@@ -50,6 +51,10 @@ class IndexPageTests(SpellDataTestCase):
     """Not the order the classes were created in, which an import decides."""
     CasterClass.objects.create(name='Alchemist')
     self.assertEqual(self.app_config()['classes'][0], {'name': 'Alchemist'})
+
+  def test_no_data_version_when_caching_is_off(self):
+    with self.settings(CACHE_SPELL_LIST=False):
+      self.assertIsNone(self.app_config()['dataVersion'])
 
   def test_editions_for_the_switcher(self):
     self.assertEqual(self.app_config()['editions'],
