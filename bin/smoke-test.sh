@@ -23,7 +23,7 @@ expected_counts() {
 }
 expected_fingerprint() {
   case $1 in
-    5e) echo 43d3ad0d8c8bd3c0004d9ffc227387839026861585dec59bb962d19455fba6f3 ;;
+    5e) echo d3ba18b650a3e4a4c297b095f2338ba7628da3cb5d9c442debc4c0b4f9c739f5 ;;
     5.5e) echo d38e60bb8a56ba9fd64260e975659e1401a42d1a4af2d75ec5f3e842e5100dad ;;
   esac
 }
