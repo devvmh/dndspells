@@ -43,6 +43,23 @@ Each edition has its own database, `db-<edition>.sqlite3` (`db-5e.sqlite3`,
 `db.sqlite3` from before editions is the 5e database: rename it to
 `db-5e.sqlite3`. The site won't start until you do.
 
+The 5.5e spells come from [5etools](https://github.com/5etools-mirror-3/5etools-src)'
+data files. Download `data/spells/spells-xphb.json`, `spells-xge.json`,
+`spells-tce.json` and `data/generated/gendata-spell-source-lookup.json` into
+an empty directory, then:
+
+    DND_EDITION=5.5e venv313/bin/python manage.py import_5etools \
+      spells-xphb.json spells-xge.json spells-tce.json \
+      --class-lookup gendata-spell-source-lookup.json \
+      --books XPHB,XGE,TCE,EFA \
+      --classes Artificer,Bard,Cleric,Druid,Paladin,Ranger,Sorcerer,Warlock,Wizard
+
+`--books` takes class lists from the 2024 Player's Handbook and the 2024
+Artificer (EFA), plus Xanathar's and Tasha's for their own spells; spells
+those books reprinted in the 2024 Player's Handbook are skipped. Re-running it
+updates spells in place and keeps their ids. Add `--dry-run` to see what
+would change first.
+
 Keep `.env` readable only by the app's user (`bin/fix-permissions.sh` does
 this).
 
@@ -54,7 +71,8 @@ directory, so only `static/` is served as files.
 
 Each edition runs as its own Passenger app under its own URL prefix, from the
 same checkout. Passenger tells Django the prefix (`passenger_base_uri`), so
-the URLs Django builds include it. For example, with 5e at `/5e/`:
+the URLs Django builds include it. For example, with 5e at `/5e/` and 5.5e
+at `/5.5e/`:
 
     server {
       listen 80;
@@ -77,15 +95,27 @@ the URLs Django builds include it. For example, with 5e at `/5e/`:
         passenger_friendly_error_pages off;
       }
 
+      location ~ ^/5\.5e(/.*|$) {
+        passenger_enabled on;
+        passenger_app_type wsgi;
+        passenger_base_uri /5.5e;
+        passenger_app_root /home/dndspells/dndspells/dndspells;
+        passenger_app_group_name dndspells-55e;
+        passenger_env_var DND_EDITION 5.5e;
+        passenger_python /home/dndspells/dndspells/venv313/bin/python;
+        passenger_friendly_error_pages off;
+      }
+
       # The default edition, and links from before there were editions
       # (/?spell=..., /api/..., /admin/...). 302s, so they can change later.
       location = / { return 302 /5e/$is_args$args; }
       location ~ ^/(api|api-auth|admin)/ { return 302 /5e$request_uri; }
     }
 
-Another edition gets its own `location` block with its own prefix,
-`passenger_app_group_name` and `DND_EDITION`, for example `/5.5e`,
-`dndspells-55e` and `5.5e`. `bin/rebuild.sh` restarts every edition's app.
+Each edition's block needs its own prefix, `passenger_app_group_name` and
+`DND_EDITION`. Set `DND_ACTIVE_EDITIONS=5e,5.5e` in `.env` so both apps offer
+the switcher. `bin/rebuild.sh` restarts every edition's app, and
+`bin/smoke-test.sh` tests both.
 
 You also need to run `python manage.py collectstatic`. You can just run
 `bin/rebuild.sh` if you aren't sure.
