@@ -314,23 +314,13 @@ describe('saved state', () => {
     expect(shownSpells(container)).toHaveLength(4);
   });
 
-  test('5e picks up state saved before there were editions', async () => {
+  test('state saved before there were editions is ignored', async () => {
     saveState({ sources: ['phb', 'xge'] }, 'state');
-    const { container } = await renderApp();
-    expect(shownSpells(container)).toContain('Absorb Elements');
-    expect(savedState('state:5e').sources).toEqual(['phb', 'xge']);
-    expect(savedState('state')).not.toBeNull(); // left for now
-  });
-
-  test('5e prefers its own state to the old one', async () => {
-    saveState({ sources: ['phb', 'xge'] }, 'state');
-    saveState({ sources: ['phb'] });
     const { container } = await renderApp();
     expect(shownSpells(container)).not.toContain('Absorb Elements');
   });
 
   test('each edition keeps its own state', async () => {
-    saveState({ sources: ['phb', 'xge'] }, 'state');
     saveState({ sources: ['phb', 'xge'] });
     useEdition('5.5e');
     const { container, user } = await renderApp();

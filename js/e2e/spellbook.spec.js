@@ -50,19 +50,3 @@ test('a visitor backs up a spellbook and restores it in another browser', async 
   await expect(spellNames(other)).toHaveText(['Detect Magic', 'Fireball']);
   await otherContext.close();
 });
-
-test('a spellbook saved before there were editions is still there', async ({ page }) => {
-  await openSite(page);
-  await tab(page, 'Saved Spellbook').click();
-  await addSpell(page, 'Aid');
-  await addSpell(page, 'Fireball');
-
-  // Store it the way the site did before editions, under 'state'.
-  await page.evaluate(() => {
-    globalThis.localStorage.setItem('state', globalThis.localStorage.getItem('state:5e'));
-    globalThis.localStorage.removeItem('state:5e');
-  });
-  await page.reload();
-  await expect(spellNames(page)).toHaveText(['Aid', 'Fireball']);
-  expect(await page.evaluate(() => globalThis.localStorage.getItem('state:5e'))).not.toBeNull();
-});

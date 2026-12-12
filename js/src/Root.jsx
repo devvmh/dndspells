@@ -51,15 +51,7 @@ const defaultState = () => ({
 // /5e/ and /5.5e/ share an origin, and so localStorage: key it by edition.
 const stateKey = () => `state:${getConfig().edition}`;
 
-// Before there were editions, the 5e app saved its state as 'state'. Read
-// that until the visitor's state has been saved under the new key.
-const loadState = () => {
-  const saved = window.localStorage.getItem(stateKey());
-  if (saved === null && getConfig().edition === '5e') {
-    return JSON.parse(window.localStorage.getItem('state'));
-  }
-  return JSON.parse(saved);
-};
+const loadState = () => JSON.parse(window.localStorage.getItem(stateKey()));
 
 const saveState = (state) => {
   window.localStorage.setItem(stateKey(), JSON.stringify(_.omit(state, ['spells'])));
