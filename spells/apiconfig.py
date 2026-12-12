@@ -10,7 +10,7 @@ class SpellSerializer(ModelSerializer):
               'description', 'source')
 
 class SpellViewSet(ModelViewSet):
-  queryset = Spell.objects.all()
+  queryset = Spell.objects.prefetch_related('classes')
   serializer_class = SpellSerializer
   filterset_fields = ('id', 'name', 'level', 'school', 'ritual',
                       'concentration', 'classes', 'casting_time', 'range',

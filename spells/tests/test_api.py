@@ -27,6 +27,11 @@ class SpellListTests(SpellDataTestCase):
     names = {s['name'] for s in self.get_spells()}
     self.assertEqual(names, {'Aid', 'Fireball', 'Detect Magic', 'Sacred Flame', 'Absorb Elements'})
 
+  def test_queries_do_not_grow_with_the_spell_count(self):
+    # The spells, then every spell's classes at once.
+    with self.assertNumQueries(2):
+      self.get_spells()
+
   def test_spell_shape(self):
     spell = next(s for s in self.get_spells() if s['name'] == 'Detect Magic')
     self.assertEqual(set(spell), SPELL_FIELDS)
