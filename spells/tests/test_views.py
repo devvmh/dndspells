@@ -63,6 +63,14 @@ class IndexPageTests(SpellDataTestCase):
     self.assertIn('csrftoken_5e', self.client.cookies)
     self.assertNotIn('csrftoken', self.client.cookies)
 
+  def test_remembers_the_edition(self):
+    """For the web server to send a returning visitor at / back here."""
+    cookie = self.client.get('/').cookies['edition']
+    self.assertEqual(cookie.value, '5e')
+    self.assertEqual(cookie['path'], '/')
+    self.assertEqual(cookie['max-age'], 365 * 24 * 60 * 60)
+    self.assertEqual(cookie['samesite'], 'Lax')
+
   def test_includes_webpack_bundle(self):
     response = self.client.get('/')
     self.assertContains(response, 'src="/static/main-test.js"')

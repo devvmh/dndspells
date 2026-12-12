@@ -9,8 +9,9 @@
 #   bin/smoke-test.sh --fingerprint [URL]   # print each app's id fingerprint
 #
 # APP_PATHS lists where the editions' apps are served (default "/5e /5.5e"; "/"
-# for an app at the root). If the first isn't "/", it also checks that old
-# links redirect there.
+# for an app at the root). Unless an app is at the root, it also checks that /
+# goes to the edition a visitor used last (5.5e the first time), and that old
+# links go to the 5e app.
 # Update the expected values below only when the data changes on purpose.
 
 # Spell counts by source, then the sha256 of "<id>\t<name>" lines sorted by id.
@@ -84,6 +85,7 @@ print(json.dumps({"total": len(spells), **dict(sorted(counts.items()))}))
   fi
 
   echo "Smoke testing $BASE_URL$app/ ($edition)"
+  [ "$edition" = 5e ] && OLD_LINKS_APP=$app
   check "home page" 200 "$(status "$app/")"
   check "shared search link" 200 "$(status "$app/?spell=Fireball")"
   check "admin login page" 200 "$(status "$app/admin/login/")"
@@ -92,6 +94,8 @@ print(json.dumps({"total": len(spells), **dict(sorted(counts.items()))}))
   # Only right if the web server tells Django the prefix it serves the app under.
   check "page's API path" "$app/api/" "$(config "$page" apiBase)"
   check "anonymous visitor not logged in" '{"authenticated": false}' "$(curl -s "$BASE_URL$app/api/whoami/")"
+  check "page remembers the edition" "edition=$edition" \
+    "$(curl -s -o /dev/null -D - "$BASE_URL$app/" | grep -io '^set-cookie: edition=[^;]*' | cut -d' ' -f2)"
 
   bundle=$(grep -o '/static/main-[0-9a-f]*\.js' <<< "$page" | head -1)
   check "page references a JS bundle" yes "$([ -n "$bundle" ] && echo yes || echo no)"
@@ -110,13 +114,17 @@ for path in $APP_PATHS; do
 done
 [ -n "$FINGERPRINT_ONLY" ] && exit 0
 
-default=$(set -- $APP_PATHS; echo "${1%/}")
-if [ -n "$default" ]; then
-  echo "Old links"
-  check "/ redirects" "302 $BASE_URL$default/" "$(redirect /)"
-  check "old shared link redirects" "302 $BASE_URL$default/?spell=Fireball" "$(redirect '/?spell=Fireball')"
-  check "old API link redirects" "302 $BASE_URL$default/api/spells.json?source=xge" "$(redirect '/api/spells.json?source=xge')"
-  check "old admin link redirects" "302 $BASE_URL$default/admin/" "$(redirect /admin/)"
+if [[ " $APP_PATHS " != *" / "* ]]; then
+  echo "Home page and old links"
+  home() { curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -b "$1" "$BASE_URL/"; }
+  check "/ goes to 5.5e the first time" "302 $BASE_URL/5.5e/" "$(home '')"
+  check "/ goes back to 5e" "302 $BASE_URL/5e/" "$(home edition=5e)"
+  check "/ goes back to 5.5e" "302 $BASE_URL/5.5e/" "$(home edition=5.5e)"
+  check "/ ignores an unknown edition" "302 $BASE_URL/5.5e/" "$(home edition=junk)"
+  old=$BASE_URL$OLD_LINKS_APP
+  check "old shared link goes to 5e" "302 $old/?spell=Fireball" "$(redirect '/?spell=Fireball')"
+  check "old API link goes to 5e" "302 $old/api/spells.json?source=xge" "$(redirect '/api/spells.json?source=xge')"
+  check "old admin link goes to 5e" "302 $old/admin/" "$(redirect /admin/)"
 fi
 
 echo "Private files"
