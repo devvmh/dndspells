@@ -71,7 +71,9 @@ class SpellTextSearch extends Component {
 
   render = () => {
     if (!this.props.state) return null;
-    const searchShare = `${window.location.origin}?spell=${encodeURIComponent(this.props.state.query)}`;
+    // Keep the path, which says which edition the spell is from.
+    const { origin, pathname } = window.location;
+    const searchShare = `${origin}${pathname}?spell=${encodeURIComponent(this.props.state.query)}`;
 
     return (
       <div>

@@ -208,11 +208,11 @@ describe('search tab', () => {
     expect(shownSpells(container)).toEqual(['Sacred Flame']);
   });
 
-  test('offers a link to share the search', async () => {
+  test('offers a link to share the search, in this edition', async () => {
     const { user } = await openSearch();
     await user.type(screen.getByLabelText('Search spells by name:'), 'fire');
-    expect(screen.getByRole('link', { name: 'http://localhost?spell=fire' }))
-      .toHaveAttribute('href', 'http://localhost?spell=fire');
+    expect(screen.getByRole('link', { name: 'http://localhost/5e/?spell=fire' }))
+      .toHaveAttribute('href', 'http://localhost/5e/?spell=fire');
   });
 
   test('a shared link opens the search for a returning visitor', async () => {
