@@ -26,7 +26,12 @@ def app_config():
   }
 
 def index(request):
-  return render(request, 'index.html', {'app_config': app_config()})
+  response = render(request, 'index.html', {'app_config': app_config()})
+  # The web server sends a visitor who comes back to / to the edition they
+  # used last (see the README's nginx example).
+  response.set_cookie('edition', settings.EDITION, max_age=365 * 24 * 60 * 60, path='/',
+                      secure=settings.SESSION_COOKIE_SECURE, samesite='Lax')
+  return response
 
 def whoami(request):
   """Whether the visitor is logged in, and so may edit spells."""

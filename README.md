@@ -74,6 +74,14 @@ same checkout. Passenger tells Django the prefix (`passenger_base_uri`), so
 the URLs Django builds include it. For example, with 5e at `/5e/` and 5.5e
 at `/5.5e/`:
 
+    # / sends a visitor to the edition they used last (the page sets the
+    # edition cookie), or to 5.5e the first time.
+    map $cookie_edition $edition_home {
+      5e /5e/;
+      5.5e /5.5e/;
+      default /5.5e/;
+    }
+
     server {
       listen 80;
       server_name dndspells.example.com;
@@ -106,9 +114,12 @@ at `/5.5e/`:
         passenger_friendly_error_pages off;
       }
 
-      # The default edition, and links from before there were editions
-      # (/?spell=..., /api/..., /admin/...). 302s, so they can change later.
-      location = / { return 302 /5e/$is_args$args; }
+      # Links from before there were editions (/?spell=..., /api/...,
+      # /admin/...) are to 5e. All 302s, so they can change later.
+      location = / {
+        if ($args) { return 302 /5e/?$args; }
+        return 302 $edition_home;
+      }
       location ~ ^/(api|api-auth|admin)/ { return 302 /5e$request_uri; }
     }
 
