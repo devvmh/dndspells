@@ -114,12 +114,10 @@ at `/5.5e/`:
         passenger_friendly_error_pages off;
       }
 
-      # Links from before there were editions (/?spell=..., /api/...,
-      # /admin/...) are to 5e. All 302s, so they can change later.
-      location = / {
-        if ($args) { return 302 /5e/?$args; }
-        return 302 $edition_home;
-      }
+      # Old search links (/?spell=...) go there too, since they don't say
+      # which edition they meant. Bookmarks of /api/... and /admin/... are
+      # to 5e. 302s, so they can change later.
+      location = / { return 302 $edition_home$is_args$args; }
       location ~ ^/(api|api-auth|admin)/ { return 302 /5e$request_uri; }
     }
 

@@ -10,8 +10,8 @@
 #
 # APP_PATHS lists where the editions' apps are served (default "/5e /5.5e"; "/"
 # for an app at the root). Unless an app is at the root, it also checks that /
-# goes to the edition a visitor used last (5.5e the first time), and that old
-# links go to the 5e app.
+# and old search links (/?spell=...) go to the edition a visitor used last
+# (5.5e the first time), and that old API and admin links go to the 5e app.
 # Update the expected values below only when the data changes on purpose.
 
 # Spell counts by source, then the sha256 of "<id>\t<name>" lines sorted by id.
@@ -122,7 +122,9 @@ if [[ " $APP_PATHS " != *" / "* ]]; then
   check "/ goes back to 5.5e" "302 $BASE_URL/5.5e/" "$(home edition=5.5e)"
   check "/ ignores an unknown edition" "302 $BASE_URL/5.5e/" "$(home edition=junk)"
   old=$BASE_URL$OLD_LINKS_APP
-  check "old shared link goes to 5e" "302 $old/?spell=Fireball" "$(redirect '/?spell=Fireball')"
+  check "old search link goes to 5.5e the first time" "302 $BASE_URL/5.5e/?spell=Fireball" "$(redirect '/?spell=Fireball')"
+  check "old search link goes back to 5e" "302 $BASE_URL/5e/?spell=Fireball" \
+    "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -b edition=5e "$BASE_URL/?spell=Fireball")"
   check "old API link goes to 5e" "302 $old/api/spells.json?source=xge" "$(redirect '/api/spells.json?source=xge')"
   check "old admin link goes to 5e" "302 $old/admin/" "$(redirect /admin/)"
 fi
