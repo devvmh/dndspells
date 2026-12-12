@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.core.handlers.wsgi import WSGIHandler
 from django.test import RequestFactory, TestCase
 
-from spells.models import SpellSource
+from spells.models import CasterClass, SpellSource
 from .base import FIXTURE, SpellDataTestCase
 
 
@@ -30,7 +30,7 @@ class IndexPageTests(SpellDataTestCase):
     self.assertEqual(config['apiBase'], '/api/')
     self.assertEqual(config['adminBase'], '/admin/')
     self.assertEqual(config['csrfCookieName'], 'csrftoken_5e')
-    self.assertEqual(sorted(c['name'] for c in config['classes']), FIXTURE['classes'])
+    self.assertEqual([c['name'] for c in config['classes']], sorted(FIXTURE['classes']))
     self.assertEqual(config['defaultSources'], ['phb'])
 
   def test_paths_include_the_url_prefix(self):
@@ -45,6 +45,11 @@ class IndexPageTests(SpellDataTestCase):
   def test_sources_in_the_editions_order(self):
     SpellSource.objects.create(name='abc')
     self.assertEqual(self.app_config()['sources'], ['phb', 'xge', 'tce', 'abc', 'kpdm'])
+
+  def test_classes_in_alphabetical_order(self):
+    """Not the order the classes were created in, which an import decides."""
+    CasterClass.objects.create(name='Alchemist')
+    self.assertEqual(self.app_config()['classes'][0], {'name': 'Alchemist'})
 
   def test_editions_for_the_switcher(self):
     self.assertEqual(self.app_config()['editions'],

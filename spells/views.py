@@ -17,7 +17,7 @@ def app_config():
     'apiBase': reverse('api-root'),
     'adminBase': reverse('admin:index'),
     'csrfCookieName': settings.CSRF_COOKIE_NAME,
-    'classes': list(CasterClass.objects.values()),
+    'classes': list(CasterClass.objects.order_by('name').values()),
     'sources': sources,
     'defaultSources': settings.DEFAULT_SOURCES,
     # For the edition switcher, which is hidden unless there are two.
